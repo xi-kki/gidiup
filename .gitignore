@@ -1,0 +1,9 @@
+.env
+.env.*
+node_modules/
+dist/
+.vercel/
+STATUS.md
+mirofish-seed.md
+*.log
+*.stackdump

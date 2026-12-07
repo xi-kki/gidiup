@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1d14">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Paste a Solana wallet and see what you could really sell your tokens for. Paper is not cash.">
+<title>Gidiup: paper is not cash</title>
+<style>
+  /* Look: forest ground, one lime accent, pill controls, heavy display type. Direction from Refero Styles (Wise), own colours. */
+  :root{--bg:#0c1d14;--card:#12281c;--line:#24402f;--text:#eef5ea;--mute:#a4b8a8;--accent:#c6f26a;--on-accent:#10230f;--fine:#c6f26a;--check:#ffb84d;--risky:#ff7a70;--unk:#9db3a2}
+  *{box-sizing:border-box}
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font:17px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:44rem;margin:0 auto;padding:calc(1.25rem + env(safe-area-inset-top,0px)) calc(1rem + env(safe-area-inset-right,0px)) calc(3rem + env(safe-area-inset-bottom,0px)) calc(1rem + env(safe-area-inset-left,0px))}
+  header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2rem}
+  .logo{font-weight:900;font-size:1.35rem;letter-spacing:-.02em}
+  .logo{display:flex;align-items:center;gap:.4rem}
+  .logo img{display:block}
+  .logo b{color:var(--accent)}
+  h1{font-size:clamp(2.6rem,11vw,4.6rem);font-weight:900;letter-spacing:-.035em;line-height:.95;margin:.25rem 0 1rem;text-transform:none}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--mute);margin:0 0 1.5rem;max-width:34rem}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap}
+  input{flex:1 1 15rem;min-height:48px;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+  input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button{min-height:48px;padding:.6rem 1.25rem;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform 100ms ease-out,filter 100ms}
+  button:active{transform:scale(.97);filter:brightness(.92)}
+  @media (hover:hover) and (pointer:fine){button:hover{filter:brightness(1.08)}button:active{filter:brightness(.92)}}
+  button[disabled]{opacity:.6;cursor:wait}
+  @media (max-width:30rem){.row button{width:100%}}
+  .hint{color:var(--mute);font-size:.9rem;margin:.6rem 0 0}
+  #status{min-height:1.5rem;margin:1rem 0 0}
+  .err{color:var(--risky)}
+  .cards{display:grid;grid-template-columns:1fr;gap:.75rem;margin:1.75rem 0 1rem}
+  @media(min-width:36rem){.cards{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+  .card .lab{color:var(--mute);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+  .card .big{font-size:clamp(1.7rem,7vw,2.4rem);font-weight:800;line-height:1.15;margin:.15rem 0}
+  .card.cash{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .card.cash .lab,.card.cash .small{color:var(--on-accent);opacity:.8}
+  .card .big{font-weight:900;letter-spacing:-.03em}
+  .card .small{color:var(--mute);font-size:.92rem}
+  .note{background:var(--card);border-left:4px solid var(--risky);border-radius:8px;padding:.8rem 1rem;margin:0 0 1rem}
+  ul{list-style:none;margin:0;padding:0}
+  li.h,.note,.card{overflow-wrap:anywhere}
+  li.h{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:0 0 .6rem}
+  .top{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start;flex-wrap:wrap}
+  .sym{font-weight:700}
+  .nm{color:var(--mute);font-size:.88rem;margin-left:.4rem}
+  .chip{font-size:.8rem;font-weight:700;padding:.15rem .55rem;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .Fine{color:var(--fine)}.Check{color:var(--check)}.Risky{color:var(--risky)}.Unknown{color:var(--unk)}
+  .amt{margin:.25rem 0 0;font-size:.95rem}
+  .why{color:var(--mute);font-size:.88rem;margin:.2rem 0 0}
+  h2{font-size:1.05rem;margin:1.75rem 0 .75rem}
+  footer{margin-top:2.5rem;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line);padding-top:1rem}
+  footer p{margin:.4rem 0}
+  summary{cursor:pointer;padding:.5rem 0}
+  a{color:var(--accent)}
+  .sr{position:absolute;left:-9999px}
+
+  /* Hero: wire backdrop (after the MotionSites "Finance Hand" prompt) and a magnifying-glass cursor. */
+  body{overflow-x:hidden}
+  main{max-width:72rem;position:relative}
+  .wires{position:absolute;top:0;left:50%;width:100vw;height:44rem;transform:translateX(-50%);z-index:-1;fill:none;stroke:var(--line);stroke-width:1.6;pointer-events:none}
+  .wires .pulse{stroke:var(--check);stroke-width:2;stroke-linecap:round;stroke-dasharray:60 3000;opacity:.75;animation:run 9s linear infinite}
+  @keyframes run{from{stroke-dashoffset:60}to{stroke-dashoffset:-1800}}
+  header{justify-content:flex-start}
+  .logo{background:var(--card);border:1px solid var(--line);padding:.5rem 1rem;border-radius:4px}
+  .intro{text-align:center;max-width:40rem;margin:0 auto}
+  h1{font-weight:400;font-size:clamp(3rem,9vw,6rem);letter-spacing:-.065em;line-height:.96}
+  h1 .line{display:block;overflow:hidden;padding-bottom:.06em;color:var(--text)}
+  h1 .w{color:inherit;display:inline-block;animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+  h1 .w:nth-child(2){animation-delay:.08s}
+  h1 .dim{color:var(--unk)}
+  h1 .hot{color:var(--accent)}
+  @keyframes up{from{transform:translateY(110%)}to{transform:none}}
+  .sub{margin-left:auto;margin-right:auto;font-size:1.2rem;max-width:28rem}
+  .row{justify-content:center}
+  input,button{border-radius:4px}
+  button{font-weight:500}
+  #status,.intro .hint{text-align:center}
+  #out{max-width:44rem;margin:0 auto}
+  .stage{margin-top:2rem;text-align:center}
+  .stage[hidden]{display:none}
+  .field{position:relative;height:clamp(17rem,40vw,24rem);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .paper-num{position:absolute;left:0;right:0;top:12%;transition:opacity .2s}
+  .paper-num b{display:block;font-weight:500;font-size:clamp(5.5rem,22vw,15rem);line-height:1;letter-spacing:-.07em;color:var(--unk)}
+  .tag{font:500 .75rem "JetBrains Mono",monospace;color:var(--mute)}
+  .under{position:absolute;inset:0;background:var(--bg);pointer-events:none;clip-path:circle(var(--r,0px) at var(--x,-20rem) var(--y,-20rem))}
+  .cash-num{position:absolute;left:50%;top:var(--ny,40%);transform:translate(-50%,-58%);white-space:nowrap}
+  .cash-num b{display:block;font-weight:500;font-size:4.8rem;line-height:1;letter-spacing:-.07em;color:var(--accent)}
+  .cash-num .tag{color:var(--accent);font-size:.65rem}
+  .lens{position:absolute;left:0;top:0;width:15rem;height:15rem;margin:-7.5rem 0 0 -7.5rem;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%);border:.5rem solid var(--text);box-shadow:0 1.2rem 3rem rgba(0,0,0,.45),inset 0 0 1.5rem rgba(255,255,255,.12);pointer-events:none;will-change:transform;transform:translate(-20rem,-20rem)}
+  .lens::after{content:"";position:absolute;width:1rem;height:4.5rem;border-radius:999px;background:var(--text);left:100%;top:100%;transform-origin:top center;transform:translate(-1.9rem,-1.9rem) rotate(-45deg)}
+  @media (hover:hover) and (pointer:fine){.field{cursor:none}}
+  @media (max-width:40rem){.field{height:19rem}.lens{width:10rem;height:10rem;margin:-5rem 0 0 -5rem;border-width:.35rem}.lens::after{height:2.8rem;width:.75rem;transform:translate(-1.35rem,-1.35rem) rotate(-45deg)}}
+  .proof{font:400 .8rem "JetBrains Mono",monospace;color:var(--mute);margin:.75rem auto 0;max-width:34rem}
+  @media (min-width:40rem) and (max-height:52rem){header{margin-bottom:.5rem}h1{font-size:clamp(3rem,8.5vh,6rem)}.sub{margin-bottom:1rem}.stage{margin-top:.25rem}.field{height:14rem}.paper-num{top:4%}.paper-num b{font-size:8rem}.lens{width:12rem;height:12rem;margin:-6rem 0 0 -6rem}.lens::after{height:2.8rem;width:.75rem;transform:translate(-1.35rem,-1.35rem) rotate(-45deg)}}
+  @media (max-width:40rem){header{margin-bottom:1rem}#status{margin-top:.5rem}.stage{margin-top:0}.field{height:19rem}.paper-num{top:4%}}
+  @media(prefers-reduced-motion:reduce){h1 .w,.wires .pulse{animation:none}.wires .pulse{display:none}}
+  @media (min-width:40rem) and (max-height:52rem){.cash-num b{font-size:3.9rem}}
+  @media (max-width:40rem){.cash-num b{font-size:3.1rem}}
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo"><img src="/favicon.svg" alt="" width="28" height="28"><span>Gidi<b>up</b></span></div></header>
+
+  <svg class="wires" viewBox="0 0 1432 704" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M0 262H124Q140 262 140 278V428Q140 444 156 444H296"/>
+    <path d="M0 500H70L118 452H1136"/>
+    <path d="M0 556H98L146 510H1300L1348 564H1432"/>
+    <path d="M1432 262H1306Q1290 262 1290 278V428Q1290 444 1274 444H1136"/>
+    <path d="M1432 318H1168Q1152 318 1152 334V704"/>
+    <path d="M0 318H264Q280 318 280 334V704"/>
+    <path class="pulse" d="M0 500H70L118 452H1136"/>
+    <path class="pulse" style="animation-delay:-4s" d="M0 556H98L146 510H1300L1348 564H1432"/>
+  </svg>
+
+  <div class="intro">
+    <h1><span class="line"><span class="w dim">Paper</span> <span class="w dim">is</span></span><span class="line"><span class="w hot">not cash.</span></span></h1>
+    <p class="sub">Paste a Solana wallet. See what you could really sell it for.</p>
+
+    <div class="row">
+      <label class="sr" for="addr">Solana wallet address</label>
+      <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" placeholder="Paste a Solana wallet address" maxlength="60">
+      <button id="go" type="button">Check my wallet</button>
+    </div>
+    <p class="hint">Read-only. Nothing to connect or sign.</p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <section id="out" hidden>
+    <div id="alert" class="note" role="status" hidden></div>
+    <div class="cards">
+      <div class="card"><div class="lab">On paper</div><div class="big" id="paper"></div><div class="small" id="paperNote"></div></div>
+      <div class="card cash"><div class="lab">You could cash out about</div><div class="big" id="cash"></div><div class="small" id="cashNote"></div></div>
+    </div>
+    <div id="excluded" class="note" hidden></div>
+    <h2 id="listTitle">Your biggest holdings</h2>
+    <ul id="list"></ul>
+    <p class="hint" id="rest"></p>
+    <p class="hint" id="source"></p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Sample result">
+    <div class="field" id="field">
+      <div class="paper-num"><span class="tag">/ On paper /</span><b>$188M</b></div>
+      <div class="under" aria-hidden="true"><div class="cash-num"><span class="tag">cash-out estimate</span><b>$2.3M</b></div></div>
+      <div class="lens" id="lens" aria-hidden="true"></div>
+    </div>
+    <p class="proof">Move the glass. Sample wallet, 2 Dec 2026: $188M on paper, about $2.3M cash-out. $185M is one unverified token, counted as $0.</p>
+  </section>
+
+  <footer>
+    <p>An estimate, not financial advice. Data by <a href="https://www.coingecko.com/en/api" rel="noopener noreferrer" target="_blank">CoinGecko API</a>.</p>
+    <details>
+      <summary>How it works</summary>
+      <p>Sell a lot of a small token and its price falls while you sell. We size that drop from the token's pool: the smaller the pool, the bigger the drop. Real trades differ.</p>
+      <p>No price, no pool or no CoinGecko ID? We count it as $0. That does not mean it is fake.</p>
+      <p>Fine: under a 2% drop. Check: 2% to 10%, or a 30% move in a day. Risky: over 10%. These labels are ours.</p>
+      <p>Data by CoinGecko API. When CoinGecko is busy, we use DexScreener, and a token counts only if its pool holds $50K or more and is 14 days old. Numbers can differ.</p>
+    </details>
+  </footer>
+</main>
+<script src="/app.js" defer></script>
+<script src="/hero.js" defer></script>
+</body>
+</html>
