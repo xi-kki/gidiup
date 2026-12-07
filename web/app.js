@@ -1,4 +1,6 @@
 // Gidiup front end. All API text goes in with textContent, never innerHTML.
+import { drawMap } from './viz.js';
+import { setWallet } from './chat.js';
 const $ = id => document.getElementById(id);
 const addr = $('addr'), go = $('go'), statusEl = $('status'), out = $('out');
 
@@ -18,10 +20,10 @@ function setStatus(msg, isErr) { statusEl.textContent = msg; statusEl.className 
 function render(d) {
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
-  $('cash').textContent = usd(d.cashOutUsd);
   const n = ngn(d.cashOutUsd, d.ngnPerUsd);
   $('cashNote').textContent = (n ? n + ' · ' : '') + 'Estimate, from pool size';
 
+  melt(d.paperUsd, d.cashOutUsd);
   const ex = $('excluded');
   if (d.excludedUsd > 0) {
     ex.hidden = false;
@@ -50,7 +52,60 @@ function render(d) {
     ? 'Backup source this time: wallet read from Solana, prices and pools from DexScreener. A token counts when its pool holds $50K or more and is 14 days old or older (our rule), so numbers can differ from CoinGecko.'
     : 'Data by CoinGecko API.';
   out.hidden = false;
+  out.classList.remove('rise'); void out.offsetWidth; out.classList.add('rise');
   $('stage').hidden = true; // real result replaces the sample
+  $('detail').hidden = true;
+  const biggest = [...(d.uncounted || []), ...d.holdings].sort((x, y) => y.valueUsd - x.valueUsd).slice(0, 14);
+  drawMap($('map'), biggest, pick);
+  setWallet(d);
+}
+
+// The big number falls from paper to cash while the bar drains.
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let meltRun = 0;
+function melt(paper, cash) {
+  const run = ++meltRun, fill = $('meltFill'), big = $('cash');
+  const share = paper > 0 ? Math.min(cash / paper, 1) : 0;
+  const per = share * 100;
+  $('meltText').textContent = paper > 0
+    ? 'Of every $100 on screen, about $' + (per >= 10 ? Math.round(per) : per.toFixed(2)) + ' is cash.'
+    : 'We found nothing to sell here.';
+  const width = Math.max(per, share > 0 ? 1.5 : 0) + '%';
+  if (calm() || document.hidden) { fill.style.width = width; big.textContent = usd(cash); return; }
+  fill.style.transition = 'none'; fill.style.width = '100%'; void fill.offsetWidth; fill.style.transition = '';
+  fill.style.width = width;
+  const start = performance.now();
+  const step = t => {
+    if (run !== meltRun) return;
+    const k = Math.min(Math.max((t - start) / 1600, 0), 1), e = 1 - Math.pow(1 - k, 3);
+    big.textContent = usd(paper + (cash - paper) * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  big.textContent = usd(paper);
+  requestAnimationFrame(step);
+}
+
+// Pool age and the 24 hour buy and sell split, as two tiles.
+function tiles(p) {
+  const box = el('div', 'tiles');
+  if (!p) return box;
+  if (p.ageDays != null) {
+    const age = el('div', 'tile');
+    age.append(el('b', p.ageDays < 14 ? 'Check' : '', p.ageDays.toLocaleString('en-US')), el('span', '', 'days: oldest big pool'));
+    box.append(age);
+  }
+  const total = p.buys + p.sells;
+  if (total) {
+    const t = el('div', 'tile'), bar = el('div', 'split'), b = el('i', 'b'), s = el('i', 's');
+    const share = Math.round(p.buys / total * 100);
+    bar.setAttribute('aria-hidden', 'true');
+    b.style.width = s.style.width = '50%';
+    bar.append(b, s);
+    t.append(el('span', '', 'Trades, last 24 hours'), bar, el('span', '', share + '% buys, ' + (100 - share) + '% sells'));
+    setTimeout(() => { b.style.width = share + '%'; s.style.width = (100 - share) + '%'; }, 30);
+    box.append(t);
+  }
+  return box;
 }
 
 // Alerts: no server, no account. The browser remembers the last check per wallet and says what changed.
@@ -83,6 +138,7 @@ async function run() {
     const r = await fetch('/api/check?address=' + encodeURIComponent(a), { headers: { accept: 'application/json' } });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { setStatus(d.error || 'Something went wrong. Try again.', true); return; }
+    if (!d.totalHoldings) { setStatus('We found no tokens at this address. One wrong letter gives a different address, so copy and paste it again.', true); return; }
     setStatus('', false); render(d); alertFor(a, d);
   } catch { setStatus('No connection. Check your network and try again.', true); }
   finally { go.disabled = false; }
@@ -90,3 +146,48 @@ async function run() {
 
 go.addEventListener('click', run);
 addr.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+
+// Token details: safety facts and what a bag of a given size would sell for.
+async function showToken(box, address, amount, extra) {
+  box.hidden = false;
+  box.replaceChildren(el('p', 'why', 'Checking this token…'));
+  try {
+    const r = await fetch('/api/token?address=' + encodeURIComponent(address) + '&amount=' + encodeURIComponent(amount));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { box.replaceChildren(el('p', 'err', d.error || 'Something went wrong. Try again.')); return; }
+    const title = el('p', 'sym');
+    if (d.image) { const img = el('img'); img.src = d.image; img.alt = ''; img.width = img.height = 32; title.append(img); }
+    title.append(d.symbol + ' ' + d.name);
+    const ul = el('ul');
+    for (const f of d.facts) ul.append(el('li', f.warn ? 'warn' : '', (f.warn ? '! ' : '') + f.text));
+    let line = 'We found no pool, so we cannot say what you could sell it for.';
+    if (!d.verified) line = 'We cannot verify this token, so we would count a bag of it as $0.';
+    else if (d.exit) line = 'A ' + usd(d.amount) + ' bag would sell for about ' + usd(d.exit.proceeds) + ' at today\'s pool size (estimate).';
+    const warns = d.facts.filter(f => f.warn).length;
+    const head = el('div', 'head');
+    head.append(title, el('span', 'badge ' + (warns > 1 ? 'Risky' : warns ? 'Check' : 'Fine'), warns ? warns + (warns > 1 ? ' warnings' : ' warning') : 'No warnings found'));
+    box.replaceChildren(head, el('p', 'amt', extra || line), tiles(d.pools), ul, el('p', 'why', 'Data by CoinGecko API. A check, not a promise that a token is safe.'));
+    box.classList.remove('rise'); void box.offsetWidth; box.classList.add('rise');
+  } catch { box.replaceChildren(el('p', 'err', 'No connection. Check your network and try again.')); }
+}
+function pick(h) {
+  const line = h.counted ? 'Paper ' + usd(h.valueUsd) + ', cash about ' + usd(h.proceedsUsd) + '.' : 'Paper ' + usd(h.valueUsd) + ', not counted.';
+  showToken($('detail'), h.address, Math.round(h.valueUsd), line);
+}
+$('checkToken').addEventListener('click', () => {
+  const m = $('mint').value.trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) { $('buyOut').hidden = false; $('buyOut').replaceChildren(el('p', 'err', 'That does not look like a token address.')); return; }
+  showToken($('buyOut'), m, $('amount').value);
+});
+
+$('mint').addEventListener('keydown', e => { if (e.key === 'Enter') $('checkToken').click(); });
+
+// Phantom: only reads the public address. Nothing is signed.
+const phantom = window.phantom?.solana;
+if (phantom?.isPhantom) {
+  $('phantom').hidden = false;
+  $('phantom').addEventListener('click', async () => {
+    try { addr.value = (await phantom.connect()).publicKey.toString(); run(); }
+    catch { setStatus('Phantom did not share an address.', true); }
+  });
+}

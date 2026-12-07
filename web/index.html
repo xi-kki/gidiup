@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0c1d14">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png">
 <meta name="description" content="Paste a Solana wallet and see what you could really sell your tokens for. Paper is not cash.">
 <title>Gidiup: paper is not cash</title>
 <style>
@@ -61,6 +62,20 @@
   summary{cursor:pointer;padding:.5rem 0}
   a{color:var(--accent)}
   .sr{position:absolute;left:-9999px}
+  .bubble{cursor:pointer;outline:none}
+  .bubble .paperc{fill:var(--card);stroke:currentColor;stroke-width:2}
+  .bubble .cashc{fill:var(--accent);opacity:.3}
+  .bubble text{fill:var(--text);font-weight:700}
+  .bubble:focus-visible .paperc,.bubble:hover .paperc{stroke-width:4}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-top:.75rem;overflow-wrap:anywhere}
+  .panel[hidden],#phantom[hidden]{display:none}
+  .panel img{border-radius:50%;vertical-align:middle;margin-right:.5rem}
+  .panel li{margin:.35rem 0}
+  .panel li.warn{color:var(--check)}
+  .buy{max-width:44rem;margin:3rem auto 0}
+  .buy .row{justify-content:flex-start}
+  select{min-height:48px;padding:0 .8rem;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);margin-top:.5rem}
 
   /* Hero: wire backdrop (after the MotionSites "Finance Hand" prompt) and a magnifying-glass cursor. */
   body{overflow-x:hidden}
@@ -104,11 +119,66 @@
   @media(prefers-reduced-motion:reduce){h1 .w,.wires .pulse{animation:none}.wires .pulse{display:none}}
   @media (min-width:40rem) and (max-height:52rem){.cash-num b{font-size:3.9rem}}
   @media (max-width:40rem){.cash-num b{font-size:3.1rem}}
+
+  /* Result: the paper bar melts down to the cash share. */
+  .melt{margin:0 0 1.25rem}
+  .melt .track,.split{height:1rem;border-radius:999px;background:var(--line);overflow:hidden}
+  .melt i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width 1.6s cubic-bezier(.65,0,.2,1)}
+  .melt p{margin:.6rem 0 0;font-size:1.25rem;font-weight:500;letter-spacing:-.02em}
+  .card.cash{box-shadow:0 0 3.5rem rgba(198,242,106,.22)}
+  .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  .bubble .pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:inherit}
+  .bubble .cashc{animation:pop 1s cubic-bezier(.3,1.2,.5,1) both;animation-delay:inherit}
+  @keyframes pop{from{transform:scale(0)}}
+  .bubble .ring{filter:drop-shadow(0 0 6px currentColor)}
+  /* Token report card. */
+  .panel .head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .panel .head p{margin:0}
+  .badge{font-weight:800;border-radius:999px;padding:.3rem .8rem;border:1px solid currentColor}
+  .tiles{display:grid;grid-template-columns:1fr 2fr;gap:.6rem;margin:.9rem 0}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;min-width:0}
+  .tile b{display:block;font-size:1.6rem;letter-spacing:-.03em;line-height:1.1}
+  .tile span{color:var(--mute);font-size:.82rem}
+  .split{display:flex;height:.7rem;margin:.55rem 0 .35rem}
+  .split i{display:block;height:100%;transition:width 1s cubic-bezier(.65,0,.2,1)}
+  .split .b{background:var(--accent)}.split .s{background:var(--risky)}
+  .panel ul li{display:flex;gap:.6rem;align-items:flex-start}
+  .panel ul li::before{content:"\2022";color:var(--unk);font-weight:900}
+  .panel li.warn::before{content:"!";color:var(--check)}
+  @media(max-width:30rem){.tiles{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.rise,.bubble .pop,.bubble .cashc{animation:none}.melt i,.split i{transition:none}}
+
+  /* Headline on one line at every width; the line under it is one line from tablet up. */
+  .intro{max-width:52rem}
+  .intro h1{font-size:clamp(2rem,10vw,5.5rem);white-space:nowrap;letter-spacing:-.05em;word-spacing:.06em;line-height:1.05}
+  .intro h1 .line{display:inline-block;vertical-align:bottom;padding:0 .04em .08em}
+  .intro .sub{max-width:none}
+  .intro .sub span{display:block}
+  @media(min-width:40rem){.intro .sub span{display:inline}}
+  .intro .row{max-width:40rem;margin:0 auto}
+  /* Chat: knight button bottom right, panel above it. */
+  .fab{position:fixed;z-index:20;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:4rem;height:4rem;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:0 .6rem 2rem rgba(0,0,0,.5);display:grid;place-items:center}
+  .fab img{display:block}
+  .fab .dot{position:absolute;top:-.35rem;right:-.35rem;background:var(--accent);color:var(--on-accent);border-radius:999px;font:800 .65rem/1 system-ui,sans-serif;padding:.3rem .4rem}
+  .chat{position:fixed;z-index:20;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(5.75rem + env(safe-area-inset-bottom,0px));width:min(23rem,calc(100vw - 2rem));max-height:min(32rem,calc(100dvh - 7rem));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1.5rem 4rem rgba(0,0,0,.55);overflow:hidden}
+  .chat[hidden]{display:none}
+  .chat header{display:flex;align-items:center;gap:.5rem;margin:0;padding:.6rem .8rem;border-bottom:1px solid var(--line);font-weight:800}
+  .chat header button{margin-left:auto;min-height:36px;padding:.2rem .7rem;background:transparent;color:var(--mute)}
+  .log{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;overscroll-behavior:contain}
+  .msg{margin:0;padding:.55rem .75rem;border-radius:12px;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;background:var(--bg)}
+  .msg.me{align-self:flex-end;background:var(--accent);color:var(--on-accent)}
+  .asks{display:flex;gap:.4rem;flex-wrap:wrap;padding:0 .8rem .5rem}
+  .asks button{min-height:36px;padding:.2rem .7rem;font-size:.82rem;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:999px}
+  .chat form{display:flex;gap:.4rem;padding:.6rem .8rem;border-top:1px solid var(--line)}
+  .chat input{flex:1;min-width:0}
+  .chat .why{padding:0 .8rem .6rem;margin:0;font-size:.75rem}
+  footer{padding-bottom:4.5rem}
 </style>
 </head>
 <body>
 <main>
-  <header><div class="logo"><img src="/favicon.svg" alt="" width="28" height="28"><span>Gidi<b>up</b></span></div></header>
+  <header><div class="logo"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span></div></header>
 
   <svg class="wires" viewBox="0 0 1432 704" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path d="M0 262H124Q140 262 140 278V428Q140 444 156 444H296"/>
@@ -122,15 +192,16 @@
   </svg>
 
   <div class="intro">
-    <h1><span class="line"><span class="w dim">Paper</span> <span class="w dim">is</span></span><span class="line"><span class="w hot">not cash.</span></span></h1>
-    <p class="sub">Paste a Solana wallet. See what you could really sell it for.</p>
+    <h1><span class="line"><span class="w dim">Paper</span> <span class="w dim">is</span></span> <span class="line"><span class="w hot">not cash.</span></span></h1>
+    <p class="sub"><span>Paste a Solana wallet.</span> <span>See what you could really sell it for.</span></p>
 
     <div class="row">
       <label class="sr" for="addr">Solana wallet address</label>
       <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" placeholder="Paste a Solana wallet address" maxlength="60">
       <button id="go" type="button">Check my wallet</button>
     </div>
-    <p class="hint">Read-only. Nothing to connect or sign.</p>
+    <p class="hint">Read-only. We never ask you to sign anything.</p>
+    <button id="phantom" type="button" class="ghost" hidden>Use my Phantom wallet</button>
     <div id="status" role="status" aria-live="polite"></div>
   </div>
 
@@ -140,7 +211,15 @@
       <div class="card"><div class="lab">On paper</div><div class="big" id="paper"></div><div class="small" id="paperNote"></div></div>
       <div class="card cash"><div class="lab">You could cash out about</div><div class="big" id="cash"></div><div class="small" id="cashNote"></div></div>
     </div>
+    <div class="melt">
+      <div class="track" aria-hidden="true"><i id="meltFill"></i></div>
+      <p id="meltText"></p>
+    </div>
     <div id="excluded" class="note" hidden></div>
+    <h2>Your exit map</h2>
+    <p class="hint">Bigger circle, bigger paper value (not to scale). The green part is what you could sell. An empty red circle counts as $0. Tap a token.</p>
+    <div id="map"></div>
+    <div id="detail" class="panel" aria-live="polite" hidden></div>
     <h2 id="listTitle">Your biggest holdings</h2>
     <ul id="list"></ul>
     <p class="hint" id="rest"></p>
@@ -156,6 +235,18 @@
     <p class="proof">Move the glass. Sample wallet, 2 Dec 2026: $188M on paper, about $2.3M cash-out. $185M is one unverified token, counted as $0.</p>
   </section>
 
+  <section class="buy" aria-labelledby="buyTitle">
+    <h2 id="buyTitle">Thinking of buying? Check the way out first.</h2>
+    <div class="row">
+      <label class="sr" for="mint">Token address</label>
+      <input id="mint" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a token address" maxlength="60">
+      <label class="sr" for="amount">Amount in US dollars</label>
+      <select id="amount"><option value="20">$20</option><option value="100" selected>$100</option><option value="1000">$1,000</option><option value="10000">$10,000</option></select>
+      <button id="checkToken" type="button">Check token</button>
+    </div>
+    <div id="buyOut" class="panel" aria-live="polite" hidden></div>
+  </section>
+
   <footer>
     <p>An estimate, not financial advice. Data by <a href="https://www.coingecko.com/en/api" rel="noopener noreferrer" target="_blank">CoinGecko API</a>.</p>
     <details>
@@ -163,11 +254,27 @@
       <p>Sell a lot of a small token and its price falls while you sell. We size that drop from the token's pool: the smaller the pool, the bigger the drop. Real trades differ.</p>
       <p>No price, no pool or no CoinGecko ID? We count it as $0. That does not mean it is fake.</p>
       <p>Fine: under a 2% drop. Check: 2% to 10%, or a 30% move in a day. Risky: over 10%. These labels are ours.</p>
+      <p>Token check warnings, also our own rules: a pool younger than 14 days, or 20 or more trades in a day with sells over 1.5 times the buys.</p>
       <p>Data by CoinGecko API. When CoinGecko is busy, we use DexScreener, and a token counts only if its pool holds $50K or more and is 14 days old. Numbers can differ.</p>
     </details>
   </footer>
 </main>
-<script src="/app.js" defer></script>
+
+<button id="chatOpen" class="fab" type="button" aria-label="Chat with your wallet" aria-expanded="false" aria-controls="chat">
+  <img src="/logo.png" alt="" width="36" height="36"><span class="dot" aria-hidden="true">Ask</span>
+</button>
+<section id="chat" class="chat" aria-label="Chat with your wallet" hidden>
+  <header><img src="/logo.png" alt="" width="24" height="24">Ask your wallet<button id="chatClose" type="button">Close</button></header>
+  <div id="chatLog" class="log" role="log" aria-live="polite"></div>
+  <div id="asks" class="asks"></div>
+  <form id="chatForm">
+    <label class="sr" for="chatInput">Your question</label>
+    <input id="chatInput" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ask a question">
+    <button id="chatSend" type="submit">Send</button>
+  </form>
+  <p class="why">Your question and token list go to Groq, an AI service, to write the answer. It can be wrong. Not financial advice.</p>
+</section>
+<script type="module" src="/app.js"></script>
 <script src="/hero.js" defer></script>
 </body>
 </html>

@@ -7,3 +7,4 @@ STATUS.md
 mirofish-seed.md
 *.log
 *.stackdump
+!.env.example

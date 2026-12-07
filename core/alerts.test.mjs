@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 // Runs the real app.js alert code against stubs for the page and localStorage.
-const src = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '');
 function load() {
   const els = {}, store = {};
   const mk = () => ({ hidden: true, textContent: '', className: '', addEventListener() {}, append() {}, replaceChildren() {}, value: '' });
   const ctx = {
     document: { getElementById: id => (els[id] ||= mk()), createElement: mk },
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
-    fetch: async () => { throw new Error('no'); }, Date, JSON, Object, Number, Math, console,
+    window: {}, drawMap() {}, setWallet() {}, fetch: async () => { throw new Error('no'); }, Date, JSON, Object, Number, Math, console,
   };
   vm.createContext(ctx);
   vm.runInContext(src + '\n;this.alertFor = alertFor;', ctx);
@@ -43,4 +43,19 @@ test('different source: no percent comparison', () => {
 test('wallets are tracked separately', () => {
   const { alertFor, els } = load(); alertFor('A', d(1000)); alertFor('B', d(100));
   assert.equal(els.alert.hidden, true);
+});
+test('an address with no tokens says so instead of showing $0', async () => {
+  const els = {};
+  const mk = () => ({ hidden: true, textContent: '', className: '', addEventListener() {}, append() {}, replaceChildren() {}, value: '' });
+  const ctx = {
+    document: { getElementById: id => (els[id] ||= mk()), createElement: mk }, localStorage: { getItem: () => null, setItem() {} },
+    window: {}, drawMap() {}, setWallet() {}, fetch: async () => ({ ok: true, json: async () => ({ totalHoldings: 0, holdings: [] }) }),
+    encodeURIComponent, Date, JSON, Object, Number, Math, console,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(src + '\n;this.run = run;', ctx);
+  els.addr.value = '5tzFk1KscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9';
+  await ctx.run();
+  assert.match(els.status.textContent, /no tokens/i);
+  assert.equal(els.out.hidden, true);
 });

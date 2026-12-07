@@ -36,6 +36,19 @@ export function createHandler({ fetchFn = fetch, getKey = () => process.env.COIN
     } catch { return null; }
   }
 
+  // One extra call for the token logos. A missing logo is never an error.
+  async function logoMap(addresses, key) {
+    if (!addresses.length) return {};
+    try {
+      const r = await get(`/onchain/networks/solana/tokens/multi/${addresses.join(',')}`, key);
+      if (!r.ok) return {};
+      const list = (await r.json())?.data;
+      return Object.fromEntries((Array.isArray(list) ? list : [])
+        .map(t => [t.attributes?.address, t.attributes?.image_url])
+        .filter(([, url]) => /^https:\/\//.test(url || '')));
+    } catch { return {}; }
+  }
+
   const limited = ip => {
     const t = now();
     const arr = (hits.get(ip) || []).filter(x => t - x < WINDOW_MS);
@@ -84,6 +97,15 @@ export function createHandler({ fetchFn = fetch, getKey = () => process.env.COIN
     const a = meta;
 
     const w = scoreWallet(balances);
+    const shown = w.holdings.slice(0, SHOW);
+    // The map must show the biggest uncounted tokens even when the list is full of counted ones.
+    const left = w.holdings.slice(SHOW).filter(h => !h.counted).sort((x, y) => y.valueUsd - x.valueUsd).slice(0, 3);
+    const logos = key ? await logoMap([...shown, ...left].map(h => h.address).filter(isSolanaAddress), key) : {};
+    const view = h => ({
+        address: h.address, image: logos[h.address] || null,
+        symbol: cap(h.symbol, 20), name: cap(h.name), valueUsd: h.valueUsd, proceedsUsd: h.proceedsUsd,
+        impact: h.impact, swing24h: h.swing24h, counted: h.counted, verdict: h.verdict, reasons: h.reasons.map(x => cap(x, 160)),
+      });
     const data = {
       address,
       source,
@@ -96,10 +118,8 @@ export function createHandler({ fetchFn = fetch, getKey = () => process.env.COIN
       excludedUsd: w.excludedUsd,
       ngnPerUsd: await ngnRate(source === 'coingecko' ? key : null),
       updatedAt: a.networks?.[0]?.last_updated_at ?? null,
-      holdings: w.holdings.slice(0, SHOW).map(h => ({
-        symbol: cap(h.symbol, 20), name: cap(h.name), valueUsd: h.valueUsd, proceedsUsd: h.proceedsUsd,
-        impact: h.impact, swing24h: h.swing24h, counted: h.counted, verdict: h.verdict, reasons: h.reasons.map(x => cap(x, 160)),
-      })),
+      holdings: shown.map(view),
+      uncounted: left.map(view),
       restCount: Math.max(0, w.holdings.length - SHOW),
     };
     if (cache.size > 200) cache.clear();
