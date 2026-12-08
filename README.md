@@ -30,7 +30,7 @@ One public sample wallet (checked 2 Dec 2026) shows **$188M on paper**. You coul
 - **A glass you can move.** Drag it over the sample number to see paper turn into cash.
 - **Read-only.** Nothing to sign, ever. Connecting Phantom is optional.
 
-![The glass over the paper number](docs/phone-glass.jpg)
+![The exit slider: screen value, cash you would get and the gap](docs/exit-slider.png)
 
 ![The exit map with token logos](docs/exit-map.png)
 

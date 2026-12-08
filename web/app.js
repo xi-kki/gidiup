@@ -17,6 +17,27 @@ const MARK = { Fine: '✓ ', Check: '! ', Risky: '✕ ', Unknown: '? ' };
 
 function setStatus(msg, isErr) { statusEl.textContent = msg; statusEl.className = isErr ? 'err' : ''; }
 
+// One screen: decide what fills the space under the search bar.
+let hasWallet = false, mapRows = [];
+function layout() {
+  const token = $('tokenRow').hidden === false;
+  const showToken = token && $('buyOut').hidden === false;
+  const showWallet = !token && hasWallet;
+  $('out').hidden = !showWallet;
+  $('stage').hidden = showToken || showWallet;
+  globalThis.document.body?.classList.toggle('has-result', showToken || showWallet);
+}
+function showTab(name) {
+  for (const t of ['sum', 'map', 'list']) $('pane-' + t).hidden = t !== name;
+  for (const b of globalThis.document.querySelectorAll?.('[data-tab]') || []) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  // The map is drawn when seen, because it needs the real width of its box.
+  if (name === 'map') drawMap($('map'), mapRows, pick);
+}
+for (const b of globalThis.document.querySelectorAll?.('[data-tab]') || []) b.addEventListener('click', () => showTab(b.dataset.tab));
+$('howOpen').addEventListener('click', () => $('how').showModal());
+$('howClose').addEventListener('click', () => $('how').close());
+$('how').addEventListener('click', e => { if (e.target === $('how')) $('how').close(); });
+
 function render(d) {
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
@@ -49,14 +70,15 @@ function render(d) {
     ? 'We checked your ' + d.scoredHoldings + ' largest holdings by listed value. ' + (d.totalHoldings - d.scoredHoldings).toLocaleString('en-US') + ' smaller ones are not included.'
     : '';
   $('source').textContent = d.source === 'dexscreener'
-    ? 'Backup source this time: wallet read from Solana, prices and pools from DexScreener. A token counts when its pool holds $50K or more and is 14 days old or older (our rule), so numbers can differ from CoinGecko.'
-    : 'Data by CoinGecko API.';
+    ? 'Backup prices this time, not CoinGecko. Numbers can differ.'
+    : ''; // the footer already says it
   out.hidden = false;
   out.classList.remove('rise'); void out.offsetWidth; out.classList.add('rise');
-  $('stage').hidden = true; // real result replaces the sample
+  hasWallet = true;
+  layout();
+  showTab('sum');
   $('detail').hidden = true;
-  const biggest = [...(d.uncounted || []), ...d.holdings].sort((x, y) => y.valueUsd - x.valueUsd).slice(0, 14);
-  drawMap($('map'), biggest, pick);
+  mapRows = [...(d.uncounted || []), ...d.holdings].sort((x, y) => y.valueUsd - x.valueUsd).slice(0, 14);
   setWallet(d);
 }
 
@@ -133,7 +155,7 @@ function alertFor(a, d) {
 async function run() {
   const a = addr.value.trim();
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) { setStatus('That does not look like a Solana wallet address. It is 32 to 44 letters and numbers.', true); out.hidden = true; return; }
-  go.disabled = true; out.hidden = true; setStatus('Reading the wallet and pool sizes…', false);
+  go.disabled = true; hasWallet = false; layout(); setStatus('Reading the wallet and pool sizes…', false);
   try {
     const r = await fetch('/api/check?address=' + encodeURIComponent(a), { headers: { accept: 'application/json' } });
     const d = await r.json().catch(() => ({}));
@@ -150,6 +172,7 @@ addr.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 // Token details: safety facts and what a bag of a given size would sell for.
 async function showToken(box, address, amount, extra) {
   box.hidden = false;
+  layout();
   box.replaceChildren(el('p', 'why', 'Checking this token…'));
   try {
     const r = await fetch('/api/token?address=' + encodeURIComponent(address) + '&amount=' + encodeURIComponent(amount));
@@ -181,6 +204,7 @@ function swapBar() {
   $('walletRow').hidden = toToken;
   $('buyOut').hidden = true;
   setStatus('', false);
+  layout();
   $(toToken ? 'mint' : 'addr').focus({ preventScroll: true });
 }
 for (const b of globalThis.document.querySelectorAll?.('.swap') || []) b.addEventListener('click', swapBar);

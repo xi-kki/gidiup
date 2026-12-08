@@ -160,11 +160,11 @@
   /* Chat: knight button bottom right, panel above it. */
   .fab{position:fixed;z-index:20;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:4rem;height:4rem;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:0 .6rem 2rem rgba(0,0,0,.5);display:grid;place-items:center}
   .fab img{display:block}
+  .fab[hidden]{display:none}
   .fab .dot{position:absolute;top:-.35rem;right:-.35rem;background:var(--accent);color:var(--on-accent);border-radius:999px;font:800 .65rem/1 system-ui,sans-serif;padding:.3rem .4rem}
   .chat{position:fixed;z-index:20;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(5.75rem + env(safe-area-inset-bottom,0px));width:min(23rem,calc(100vw - 2rem));max-height:min(32rem,calc(100dvh - 7rem));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1.5rem 4rem rgba(0,0,0,.55);overflow:hidden}
   .chat[hidden]{display:none}
   .chat header{display:flex;align-items:center;gap:.5rem;margin:0;padding:.6rem .8rem;border-bottom:1px solid var(--line);font-weight:800}
-  .chat header button{margin-left:auto;min-height:36px;padding:.2rem .7rem;background:transparent;color:var(--mute)}
   .log{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;overscroll-behavior:contain}
   .msg{margin:0;padding:.55rem .75rem;border-radius:12px;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;background:var(--bg)}
   .msg.me{align-self:flex-end;background:var(--accent);color:var(--on-accent)}
@@ -206,6 +206,91 @@
   .intro #buyOut{text-align:left;margin-top:.75rem}
   @media(max-width:40rem){.bar{flex-wrap:wrap}.bar input{flex-basis:100%}.bar button#go,.bar button#checkToken{flex:1}.bar select{flex:none}}
   @media(prefers-reduced-motion:reduce){.bar .swaps button{animation:none;filter:drop-shadow(0 0 4px rgba(198,242,106,.7))}}
+
+  #how .like{border-left:3px solid var(--accent);padding-left:.75rem;color:var(--text)}
+
+  /* Soft blur behind the open chat, and the three window buttons. */
+  .shade{position:fixed;inset:0;z-index:19;background:rgba(6,16,11,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .shade[hidden]{display:none}
+  .chat header{white-space:nowrap}
+  .winbar{margin-left:auto;display:flex;gap:.15rem}
+  .chat header .winbar button{width:36px;min-height:36px;padding:0;display:grid;place-items:center;background:transparent;color:var(--mute)}
+  .chat header .winbar button:hover{background:var(--line);color:var(--text)}
+  .chat header #chatClose:hover{background:var(--risky);color:var(--bg)}
+  .chat.min{display:none}
+  .chat.min .log,.chat.min .asks,.chat.min form{display:none}
+  .chat.min header{border-bottom:0}
+  /* Large panel floating over the blur, with the page still showing around it. */
+  .chat.max{top:6dvh;bottom:6dvh;left:0;right:0;margin:0 auto;width:min(56rem,calc(100vw - 2rem));height:auto;max-height:none;border-radius:18px}
+  .chat.max .log,.chat.max .asks,.chat.max form{width:100%;max-width:46rem;margin-left:auto;margin-right:auto}
+
+  /* Each topic opens and closes on its own heading. */
+  #how .sec{border-bottom:1px solid var(--line);margin:0}
+  #how .sec summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;text-align:left;font-weight:800;padding:.85rem 0;list-style:none}
+  #how .sec summary::-webkit-details-marker{display:none}
+  #how .sec summary::after{content:"+";color:var(--accent);font-size:1.4rem;line-height:1;transition:transform .25s}
+  #how .sec[open] summary::after{transform:rotate(45deg)}
+  #how .sec[open] p{animation:rise .35s ease-out both}
+  #how .sec p:last-child{margin-bottom:1rem}
+  #how .small{text-align:center;margin-top:1rem}
+  @media(prefers-reduced-motion:reduce){#how .sec[open] p{animation:none}#how .sec summary::after{transition:none}}
+
+  /* One screen: the page is exactly the window, and only a long list scrolls inside its own box. */
+  main{height:100dvh;min-height:34rem;display:flex;flex-direction:column;padding-top:calc(.8rem + env(safe-area-inset-top,0px));padding-bottom:calc(.4rem + env(safe-area-inset-bottom,0px))}
+  main > header{margin:0 0 .6rem}
+  .intro{width:100%;margin:0 auto;flex:none}
+  .intro h1{font-size:clamp(1.9rem,min(9vw,11dvh),5.2rem);margin:0 0 .6rem}
+  .intro .sub{margin:0 auto 1rem;font-size:1.1rem}
+  #status{margin:.4rem 0 0;min-height:0}
+  .wires{height:min(44rem,100dvh)}
+  .stage{flex:1;min-height:0;margin:0}
+  .stage .field{height:100%;--l:min(15rem,30dvh,46vw)}
+  .stage .paper-num{top:50%;transform:translateY(-55%)}
+  .stage .paper-num b{font-size:min(22vw,22dvh,13rem)}
+  .stage .cash-num b{font-size:min(8vw,7dvh,4.8rem)}
+  .stage .lens{width:var(--l);height:var(--l);margin:calc(var(--l) / -2) 0 0 calc(var(--l) / -2)}
+  .stage .lens::after{width:calc(var(--l) * .07);height:calc(var(--l) * .3);transform:translate(calc(var(--l) * -.126),calc(var(--l) * -.126)) rotate(-45deg)}
+  footer{flex:none;margin:auto 0 0;padding:.4rem 0;display:flex;justify-content:center;align-items:center;gap:1.25rem;flex-wrap:wrap}
+  footer p{margin:0}
+  footer button{min-height:36px;padding:.2rem .6rem;background:transparent;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:40rem){footer{justify-content:flex-start;padding-right:5rem;gap:.2rem 1rem}}
+
+  body.has-result .intro h1,body.has-result .intro .sub,body.has-result .wires,body.has-result .intro .hint{display:none}
+  body.has-result .intro{max-width:44rem}
+  body.has-result #out:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:44rem;margin:.6rem auto 0}
+  body.has-result .intro:has(#buyOut:not([hidden])){flex:1;min-height:0;display:flex;flex-direction:column}
+  body.has-result #buyOut:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .tabs{display:flex;gap:.4rem;flex:none;margin-bottom:.7rem}
+  .tabs button{flex:1;min-height:42px;background:transparent;color:var(--mute);border:0;border-bottom:2px solid var(--line);border-radius:0;font-weight:700}
+  .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+  .pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .pane[hidden]{display:none}
+  .pane .cards{margin:0 0 .8rem}
+  .pane .hint{margin:0 0 .5rem}
+  #pane-map:not([hidden]){display:flex;flex-direction:column}
+  #map{flex:1;min-height:9rem}
+  #map svg{width:100%;height:100%;display:block}
+  #detail{flex:0 1 auto;max-height:55%;overflow-y:auto}
+  #pane-list ul{padding-bottom:.5rem}
+  @media(max-width:40rem){.pane{padding-bottom:.5rem}.pane .card{padding:.7rem .9rem}.pane .melt p{font-size:1.05rem}}
+
+  .tabs button{white-space:nowrap;padding:.4rem .3rem}
+  @media(max-width:40rem){
+    .pane .cards{grid-template-columns:1fr 1fr;gap:.5rem}
+    .pane .card{padding:.6rem .65rem}
+    .pane .card .lab{font-size:.68rem}
+    .pane .card .big{font-size:1.6rem}
+    .pane .card .small{font-size:.74rem;line-height:1.35}
+    .pane .note{font-size:.9rem;padding:.6rem .75rem}
+    footer{font-size:.78rem;flex-wrap:nowrap;white-space:nowrap;gap:.6rem}
+  }
+  dialog#how{width:min(34rem,calc(100vw - 2rem));max-height:min(40rem,calc(100dvh - 3rem));padding:0 1.2rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--mute);overflow-y:auto;overscroll-behavior:contain}
+  dialog#how::backdrop{background:rgba(6,16,11,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #how header{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;margin:0;padding:.8rem 0 .4rem}
+  #how h2{margin:0;color:var(--text);font-size:1.15rem}
+  #how header button{width:40px;min-height:40px;padding:0;background:transparent;color:var(--mute)}
+  #how summary{color:var(--text)}
+  #how .like{border-left:3px solid var(--accent);padding-left:.75rem;color:var(--text)}
 </style>
 </head>
 <body>
@@ -247,24 +332,34 @@
   </div>
 
   <section id="out" hidden>
-    <div id="alert" class="note" role="status" hidden></div>
-    <div class="cards">
-      <div class="card"><div class="lab">On paper</div><div class="big" id="paper"></div><div class="small" id="paperNote"></div></div>
-      <div class="card cash"><div class="lab">You could cash out about</div><div class="big" id="cash"></div><div class="small" id="cashNote"></div></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="sum" aria-selected="true">Summary</button>
+      <button type="button" role="tab" data-tab="map" aria-selected="false">Exit map</button>
+      <button type="button" role="tab" data-tab="list" aria-selected="false">Tokens</button>
     </div>
-    <div class="melt">
-      <div class="track" aria-hidden="true"><i id="meltFill"></i></div>
-      <p id="meltText"></p>
+    <div class="pane" id="pane-sum">
+      <div id="alert" class="note" role="status" hidden></div>
+      <div class="cards">
+        <div class="card"><div class="lab">On paper</div><div class="big" id="paper"></div><div class="small" id="paperNote"></div></div>
+        <div class="card cash"><div class="lab">You could cash out about</div><div class="big" id="cash"></div><div class="small" id="cashNote"></div></div>
+      </div>
+      <div class="melt">
+        <div class="track" aria-hidden="true"><i id="meltFill"></i></div>
+        <p id="meltText"></p>
+      </div>
+      <div id="excluded" class="note" hidden></div>
+      <p class="hint" id="source"></p>
     </div>
-    <div id="excluded" class="note" hidden></div>
-    <h2>Your exit map</h2>
-    <p class="hint">Bigger circle, bigger paper value (not to scale). The green part is what you could sell. An empty red circle counts as $0. Tap a token.</p>
-    <div id="map"></div>
-    <div id="detail" class="panel" aria-live="polite" hidden></div>
-    <h2 id="listTitle">Your biggest holdings</h2>
-    <ul id="list"></ul>
-    <p class="hint" id="rest"></p>
-    <p class="hint" id="source"></p>
+    <div class="pane" id="pane-map" hidden>
+      <p class="hint">Bigger circle, bigger paper value. Green is what you could sell. Tap a token.</p>
+      <div id="map"></div>
+      <div id="detail" class="panel" aria-live="polite" hidden></div>
+    </div>
+    <div class="pane" id="pane-list" hidden>
+      <p class="hint" id="listTitle">Your biggest holdings</p>
+      <ul id="list"></ul>
+      <p class="hint" id="rest"></p>
+    </div>
   </section>
 
   <section class="stage" id="stage" aria-label="Sample result">
@@ -276,23 +371,52 @@
   </section>
 
   <footer>
-    <p>An estimate, not financial advice. Data by <a href="https://www.coingecko.com/en/api" rel="noopener noreferrer" target="_blank">CoinGecko API</a>.</p>
-    <details>
-      <summary>How it works</summary>
-      <p>Sell a lot of a small token and its price falls while you sell. We size that drop from the token's pool: the smaller the pool, the bigger the drop. Real trades differ.</p>
-      <p>No price, no pool or no CoinGecko ID? We count it as $0. That does not mean it is fake.</p>
-      <p>Fine: under a 2% drop. Check: 2% to 10%, or a 30% move in a day. Risky: over 10%. These labels are ours.</p>
-      <p>Token check warnings, also our own rules: a pool younger than 14 days, or 20 or more trades in a day with sells over 1.5 times the buys.</p>
-      <p>Data by CoinGecko API. When CoinGecko is busy, we use DexScreener, and a token counts only if its pool holds $50K or more and is 14 days old. Numbers can differ.</p>
-    </details>
+    <button id="howOpen" type="button">How it works</button>
+    <p>Data by <a href="https://www.coingecko.com/en/api" rel="noopener noreferrer" target="_blank">CoinGecko API</a></p>
   </footer>
 </main>
+
+<dialog id="how" aria-labelledby="howTitle">
+  <header><h2 id="howTitle">How it works</h2><button id="howClose" type="button" aria-label="Close">&#10005;</button></header>
+      <details class="sec" name="how">
+        <summary>Know what your wallet is really worth</summary>
+        <p>See the money you could walk away with, not just the big number.</p>
+        <p class="like">One basket of tomatoes sells at today's price. A whole truck pushes the price down.</p>
+      </details>
+      <details class="sec" name="how">
+        <summary>Spot money that is not there</summary>
+        <p>Tokens nobody can buy from you count as $0.</p>
+        <p class="like">Like a voucher for a shop you cannot find.</p>
+      </details>
+      <details class="sec" name="how">
+        <summary>See which tokens need attention</summary>
+        <p>Fine, Check or Risky, at a glance.</p>
+        <p class="like">A traffic light for your money.</p>
+      </details>
+      <details class="sec" name="how">
+        <summary>Look before you buy</summary>
+        <p>Paste a token and see the warning signs first.</p>
+        <p class="like">Like looking over a used car before you pay. A good look is not a promise.</p>
+      </details>
+      <details class="sec" name="how">
+        <summary>Practise the sale first</summary>
+        <p>Open the chat, tap Try selling it, and drag.</p>
+        <p class="like">A fire drill for your money. You learn while nothing is at stake.</p>
+      </details>
+      <details class="sec" name="how">
+        <summary>Ask in your own words</summary>
+        <p>Not sure about a number? Just ask.</p>
+        <p class="like">Like having a friend read a confusing bill with you.</p>
+      </details>
+  <p class="small">Everything here is an estimate, not financial advice.</p>
+</dialog>
 
 <button id="chatOpen" class="fab" type="button" aria-label="Chat with your wallet" aria-expanded="false" aria-controls="chat">
   <img src="/logo.png" alt="" width="36" height="36"><span class="dot" aria-hidden="true">Ask</span>
 </button>
+<div id="shade" class="shade" hidden></div>
 <section id="chat" class="chat" aria-label="Chat with your wallet" hidden>
-  <header><img src="/logo.png" alt="" width="24" height="24">Ask your wallet<button id="chatClose" type="button">Close</button></header>
+  <header><img src="/logo.png" alt="" width="24" height="24">Ask your wallet<span class="winbar"><button id="chatMin" type="button" aria-label="Minimise chat" title="Minimise"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h8"/></svg></button><button id="chatMax" type="button" aria-label="Fill the screen" title="Maximise"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8v8H3z"/></svg></button><button id="chatClose" type="button" aria-label="Close chat" title="Close"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></span></header>
   <div id="chatLog" class="log" role="log" aria-live="polite"></div>
   <div id="asks" class="asks"></div>
   <form id="chatForm">
@@ -300,7 +424,6 @@
     <input id="chatInput" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ask a question">
     <button id="chatSend" type="submit">Send</button>
   </form>
-  <p class="why">Your question and token list go to Groq, an AI service, to write the answer. It can be wrong. Not financial advice.</p>
 </section>
 <script type="module" src="/app.js"></script>
 <script src="/hero.js" defer></script>

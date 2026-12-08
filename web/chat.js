@@ -124,18 +124,40 @@ async function ask(question) {
   $('chatLog').scrollTop = $('chatLog').scrollHeight;
 }
 
-function toggle(open) {
-  $('chat').hidden = !open;
-  $('chatOpen').setAttribute('aria-expanded', String(open));
-  if (open && !$('chatLog').childElementCount) say(wallet ? 'Ask me about this wallet.' : 'Check a wallet first, then ask me about it. You can also ask how this works.');
-  (open ? $('chatInput') : $('chatOpen')).focus();
+// The chat behaves like a window: closed, open, min (title bar only) or max (whole screen).
+export function nextState(state, action) {
+  if (action === 'close') return 'closed';
+  if (action === 'min') return state === 'min' ? 'open' : 'min';
+  if (action === 'max') return state === 'max' ? 'open' : 'max';
+  if (action === 'knight') return state === 'closed' || state === 'min' ? 'open' : 'min';
+  if (action === 'escape') return state === 'max' ? 'open' : 'min';
+  return state;
+}
+
+let view = 'closed';
+function act(action) {
+  view = nextState(view, action);
+  const box = $('chat'), showing = view === 'open' || view === 'max';
+  box.hidden = view === 'closed';
+  box.classList.toggle('min', view === 'min');
+  box.classList.toggle('max', view === 'max');
+  $('shade').hidden = !showing;
+  $('chatOpen').hidden = view === 'max';
+  $('chatOpen').querySelector('.dot').textContent = view === 'min' ? 'Back' : 'Ask';
+  $('chatOpen').setAttribute('aria-expanded', String(showing));
+  const label = (id, text, title) => { $(id).setAttribute('aria-label', text); $(id).title = title; };
+  label('chatMax', view === 'max' ? 'Make the chat smaller' : 'Fill the screen', view === 'max' ? 'Restore' : 'Maximise');
+  label('chatMin', view === 'min' ? 'Open the chat again' : 'Minimise chat', view === 'min' ? 'Restore' : 'Minimise');
+  $('chatMax').querySelector('path').setAttribute('d', view === 'max' ? 'M2 5h7v7H2zM5 5V2h7v7H9' : 'M3 3h8v8H3z');
+  if (view === 'closed') $('chatLog').replaceChildren(); // close ends the conversation, minimise keeps it
+  if (showing && !$('chatLog').childElementCount) say(wallet ? 'Ask me about this wallet.' : 'Check a wallet first, then ask me about it. You can also ask how this works.');
+  if (action === 'knight' && showing) $('chatInput').focus();
 }
 
 if ($('chatForm')) {
   suggest();
-  $('chatOpen').addEventListener('click', () => toggle($('chat').hidden));
-  $('chatClose').addEventListener('click', () => toggle(false));
-  $('chat').addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+  for (const [id, action] of [['chatOpen', 'knight'], ['chatMin', 'min'], ['chatMax', 'max'], ['chatClose', 'close'], ['shade', 'min']]) $(id).addEventListener('click', () => act(action));
+  $('chat').addEventListener('keydown', e => { if (e.key === 'Escape') act('escape'); });
   $('chatForm').addEventListener('submit', e => {
     e.preventDefault();
     const q = $('chatInput').value.trim();
