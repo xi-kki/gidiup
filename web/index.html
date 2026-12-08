@@ -301,11 +301,33 @@
   #how ol{margin:0 0 1rem;padding-left:1.25rem}
   #how ol li{margin:.4rem 0}
   #how ol li::marker{color:var(--accent);font-weight:800}
+  /* Hover, focus or tap the logo: the problem in one small moving picture. */
+  .logo{position:relative;cursor:help}
+  .peek{position:absolute;left:0;top:calc(100% + .5rem);z-index:15;width:min(17rem,calc(100vw - 2rem));padding:.9rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1rem 2.5rem rgba(0,0,0,.55);font-size:.9rem;font-weight:500;letter-spacing:0;line-height:1.4;color:var(--text);opacity:0;visibility:hidden;transform:translateY(-.4rem);transition:opacity .2s,transform .2s,visibility .2s}
+  .logo:hover .peek,.logo:focus .peek{opacity:1;visibility:visible;transform:none}
+  .peek p{margin:0 0 .5rem}
+  .peek .row1,.peek .row2{display:flex;justify-content:space-between;margin:0 0 .3rem}
+  .peek .row1 b{color:var(--text)}.peek .row2 b{color:var(--accent)}
+  .peek .shrink{height:.6rem;margin:0 0 .4rem;background:var(--line);border-radius:99px;overflow:hidden}
+  .peek .shrink i{display:block;height:100%;width:4%;background:var(--accent);border-radius:99px}
+  .peek small{color:var(--mute)}
+  .logo:hover .shrink i,.logo:focus .shrink i{animation:shrink 1.4s .35s cubic-bezier(.6,0,.2,1) both}
+  .logo:hover .row2,.logo:focus .row2{animation:rise .4s 1.6s ease-out both}
+  @keyframes shrink{from{width:100%}to{width:4%}}
+  @media(prefers-reduced-motion:reduce){.peek{transition:none}.logo .shrink i,.logo .row2{animation:none !important}}
 </style>
 </head>
 <body>
 <main>
-  <header><div class="logo"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span></div><button id="home" class="home" type="button" aria-label="Back to the home page" title="Home"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></header>
+  <header><div class="logo" tabindex="0" aria-describedby="peek"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span>
+    <div class="peek" id="peek" role="tooltip">
+      <p>Your wallet shows a big number. Can you really get it?</p>
+      <p class="row1"><span>Screen says</span><b>$188M</b></p>
+      <div class="shrink" aria-hidden="true"><i></i></div>
+      <p class="row2"><span>You could get</span><b>$2.2M</b></p>
+      <p>Paste your address and see yours.</p>
+      <small>Sample wallet, estimate</small>
+    </div></div><button id="home" class="home" type="button" aria-label="Back to the home page" title="Home"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></header>
 
   <svg class="wires" viewBox="0 0 1432 704" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path d="M0 262H124Q140 262 140 278V428Q140 444 156 444H296"/>
@@ -391,41 +413,41 @@
       <details class="sec" name="how" open>
         <summary>New to this? Start here</summary>
         <ol>
-          <li>Copy your wallet address and paste it in the box.</li>
+          <li>Paste your wallet address.</li>
           <li>Press Check my wallet.</li>
-          <li>Compare the two numbers: what the screen says and what you could really get.</li>
+          <li>Compare the two numbers.</li>
         </ol>
-        <p class="like">Like checking your bank balance. You only look, and nothing leaves your account.</p>
+        <p class="like">Like checking your bank balance.</p>
       </details>
       <details class="sec" name="how">
         <summary>Know what your wallet is really worth</summary>
-        <p>See the money you could walk away with, not just the big number.</p>
-        <p class="like">Like an old phone you think is worth a lot. It is only worth what someone will pay you today.</p>
+        <p>See what you could really sell for.</p>
+        <p class="like">An old phone is worth what someone pays.</p>
       </details>
       <details class="sec" name="how">
         <summary>Spot money that is not there</summary>
-        <p>Tokens nobody can buy from you count as $0.</p>
-        <p class="like">Like a voucher for a shop you cannot find.</p>
+        <p>No buyers means it counts as $0.</p>
+        <p class="like">A voucher for a shop you cannot find.</p>
       </details>
       <details class="sec" name="how">
         <summary>See which tokens need attention</summary>
-        <p>Fine, Check or Risky, at a glance.</p>
+        <p>Fine, Check or Risky at a glance.</p>
         <p class="like">A traffic light for your money.</p>
       </details>
       <details class="sec" name="how">
         <summary>Look before you buy</summary>
-        <p>Paste a token and see the warning signs first.</p>
-        <p class="like">Like looking over a used car before you pay. A good look is not a promise.</p>
+        <p>Paste a token and see warning signs.</p>
+        <p class="like">Checking a used car before you pay.</p>
       </details>
       <details class="sec" name="how">
         <summary>Practise the sale first</summary>
-        <p>Open the chat, tap Try selling it, and drag.</p>
-        <p class="like">A fire drill for your money. You learn while nothing is at stake.</p>
+        <p>In chat, tap Try selling it and drag.</p>
+        <p class="like">A fire drill for your money.</p>
       </details>
       <details class="sec" name="how">
         <summary>Ask in your own words</summary>
-        <p>Not sure about a number? Just ask.</p>
-        <p class="like">Like having a friend read a confusing bill with you.</p>
+        <p>Confused by a number? Just ask.</p>
+        <p class="like">A friend reading the bill with you.</p>
       </details>
   <p class="small">Everything here is an estimate, not financial advice.</p>
 </dialog>
