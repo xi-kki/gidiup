@@ -30,7 +30,7 @@ Numbers move with the market, so yours will differ.
 | Where is the money stuck? | The exit map: the green part of each circle is what you could sell |
 | What if I sell some? | The exit slider: screen value, cash you would get and the gap |
 | Should I look closer before buying? | A token report: freeze and mint power, holder spread, pool age, buys against sells |
-| Would the market agree? | A live Jupiter sell quote on the token card, with a warning when it is much lower than our estimate |
+| Would the market agree? | A live Jupiter check on your 5 biggest tokens under the total, and a quote on each token card |
 | Can I check without leaving a page? | A browser extension: highlight an address, right click, read the answer |
 | Can I show this to a friend? | **Share my result** makes a picture with the two numbers and no wallet address |
 | What does this mean? | A chat that answers in plain words and turns down buy, sell or hold questions |
@@ -129,7 +129,7 @@ Needs Node 20 or newer. No install step, no dependencies.
 ```
 git clone https://github.com/xi-kki/gidiup.git
 cd gidiup
-npm test                         # 74 tests, no network
+npm test                         # 77 tests, no network
 set COINGECKO_API_KEY=your-key   # add it to match the live numbers
 set GROQ_API_KEY=your-key        # optional, only the chat needs it
 npm run dev                      # http://127.0.0.1:5173

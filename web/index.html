@@ -10,6 +10,11 @@
 <link rel="apple-touch-icon" href="/icon.png">
 <meta name="description" content="Paste a Solana wallet and see what you could really sell your tokens for. Paper is not cash.">
 <title>Gidiup: paper is not cash</title>
+<meta property="og:title" content="Gidiup: paper is not cash">
+<meta property="og:description" content="Your wallet shows one big number. See what you could really sell it for.">
+<meta property="og:image" content="https://gidiup.vercel.app/og.jpg">
+<meta property="og:url" content="https://gidiup.vercel.app">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   /* Look: forest ground, one lime accent, pill controls, heavy display type. Direction from Refero Styles (Wise), own colours. */
   :root{--bg:#0c1d14;--card:#12281c;--line:#24402f;--text:#eef5ea;--mute:#a4b8a8;--accent:#c6f26a;--on-accent:#10230f;--fine:#c6f26a;--check:#ffb84d;--risky:#ff7a70;--unk:#9db3a2}
@@ -381,6 +386,7 @@
         <div class="track" aria-hidden="true"><i id="meltFill"></i></div>
         <p id="meltText"></p>
       </div>
+      <p class="hint" id="market" role="status" hidden></p>
       <button id="share" type="button" class="ghost">Share my result</button>
       <div id="excluded" class="note" hidden></div>
       <p class="hint" id="source"></p>

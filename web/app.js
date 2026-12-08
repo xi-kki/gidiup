@@ -1,7 +1,7 @@
 // Gidiup front end. All API text goes in with textContent, never innerHTML.
 import { drawMap } from './viz.js';
 import { setWallet } from './chat.js';
-import { jupiterQuote, quoteText } from './quote.js';
+import { jupiterQuote, quoteText, marketCheck, marketText } from './quote.js';
 import { shareCard } from './share.js';
 const $ = id => document.getElementById(id);
 const addr = $('addr'), go = $('go'), statusEl = $('status'), out = $('out');
@@ -62,9 +62,20 @@ function goHome() {
 }
 $('home').addEventListener('click', goHome);
 
-let shown = null;
+let shown = null, latest = null;
+async function checkMarket(d) {
+  const line = $('market');
+  latest = d;
+  line.hidden = false;
+  line.textContent = 'Checking your biggest tokens against live Jupiter quotes…';
+  const got = await marketCheck(fetch, d.holdings || [], d.cashOutUsd).catch(() => null);
+  if (latest !== d) return; // another wallet was checked meanwhile
+  if (got) line.textContent = marketText(got, d.cashOutUsd, usd);
+  else line.hidden = true;
+}
 function render(d) {
   shown = [usd(d.paperUsd), usd(d.cashOutUsd)];
+  checkMarket(d);
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
   const n = ngn(d.cashOutUsd, d.ngnPerUsd);

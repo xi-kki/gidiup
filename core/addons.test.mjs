@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { jupiterQuote, quoteText, USDC } from '../web/quote.js';
+import { jupiterQuote, quoteText, marketCheck, marketText, USDC } from '../web/quote.js';
 import { cardLines } from '../web/share.js';
 import { findAddress, check } from '../extension/lib.js';
 
@@ -59,4 +59,29 @@ test('a much lower quote tells people to plan on the lower number', () => {
   const money = n => '$' + n;
   assert.match(quoteText(88, 547, money), /\$88, much lower.*lower number/);
   assert.doesNotMatch(quoteText(95, 100, money), /lower/);
+});
+
+test('the market check swaps our estimate for live quotes on the biggest tokens only', async () => {
+  const holding = (address, valueUsd, proceedsUsd, counted = true) => ({ address, valueUsd, proceedsUsd, counted });
+  const holdings = [holding('A', 1000, 800), holding(USDC, 5000, 5000), holding('B', 500, 400), holding('C', 100, 90), holding('X', 9000, 0, false)];
+  const asked = [];
+  const got = await marketCheck(async u => {
+    asked.push(u);
+    if (u.includes('/price/')) return reply(200, { A: { usdPrice: 1, decimals: 6 }, B: { usdPrice: 1, decimals: 6 } });
+    return u.includes('inputMint=A') ? reply(200, { outAmount: '300000000' }) : reply(429, {});
+  }, holdings, 6290, { limit: 2, pause: 0 });
+  assert.deepEqual(got, { total: 5790, count: 1 });
+  assert.equal(asked.filter(u => u.includes('/price/')).length, 1);
+  assert.ok(!asked.some(u => u.includes('inputMint=' + USDC) || u.includes('inputMint=X') || u.includes('inputMint=C')));
+});
+
+test('the market check says nothing when no quote comes back', async () => {
+  assert.equal(await marketCheck(async () => reply(429, {}), [{ address: 'A', valueUsd: 10, proceedsUsd: 9, counted: true }], 9, { pause: 0 }), null);
+});
+
+test('the market line says which way the live quotes point', () => {
+  const money = n => '$' + n;
+  assert.match(marketText({ total: 50, count: 5 }, 100, money), /nearer \$50.*lower number/);
+  assert.match(marketText({ total: 150, count: 5 }, 100, money), /higher.*\$150.*lower number/);
+  assert.match(marketText({ total: 98, count: 1 }, 100, money), /1 biggest token agrees.*\$98/);
 });
