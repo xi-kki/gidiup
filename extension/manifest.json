@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Gidiup",
+  "version": "1.0.0",
+  "description": "Check a Solana token or wallet before you act. Highlight an address, right click, read the answer.",
+  "icons": { "128": "icon.png" },
+  "action": { "default_title": "Check with Gidiup", "default_popup": "popup.html", "default_icon": "icon.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["contextMenus"],
+  "host_permissions": ["https://gidiup.vercel.app/*"]
+}

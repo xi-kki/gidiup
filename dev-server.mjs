@@ -33,7 +33,7 @@ createServer(async (req, res) => {
     return api({ body, method: req.method, query: Object.fromEntries(u.searchParams), headers: req.headers }, r);
   }
   const p = u.pathname === '/' ? '/index.html' : u.pathname;
-  if (!['/index.html', '/app.js', '/hero.js', '/viz.js', '/chat.js', '/favicon.svg', '/logo.png', '/icon.png'].includes(p)) { res.statusCode = 404; return res.end('not found'); }
+  if (!['/index.html', '/app.js', '/hero.js', '/viz.js', '/chat.js', '/quote.js', '/share.js', '/favicon.svg', '/logo.png', '/icon.png'].includes(p)) { res.statusCode = 404; return res.end('not found'); }
   res.setHeader('content-type', types[extname(p)]); res.setHeader('content-security-policy', csp);
   res.end(readFileSync(join(root, p)));
 }).listen(5173, '127.0.0.1', () => console.log('http://127.0.0.1:5173'));

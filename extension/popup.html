@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Gidiup</title>
+<style>
+  body{margin:0;box-sizing:border-box;width:360px;padding:16px;background:#0c1d14;color:#eef6ea;font:15px/1.45 system-ui,sans-serif}
+  h1{margin:0 0 12px;font-size:20px} h1 b{color:#c8f26a}
+  form{display:flex;gap:8px} input{flex:1;min-width:0;padding:10px;border:1px solid #24402f;border-radius:6px;background:#132a1d;color:inherit}
+  button{padding:10px 14px;border:0;border-radius:6px;background:#c8f26a;color:#0c1d14;font-weight:700;cursor:pointer}
+  h2{margin:16px 0 8px;font-size:17px}
+  .badge{display:inline-block;padding:3px 10px;border:1px solid;border-radius:99px;font-weight:700}
+  .Fine{color:#c8f26a}.Check{color:#ffb454}.Risky{color:#ff7b72}
+  li{margin:6px 0} ul{padding-left:18px} small{display:block;margin-top:14px;color:#9fb3a3} a{color:#c8f26a}
+</style>
+<h1>Gidi<b>up</b></h1>
+<form id="form">
+  <input id="address" aria-label="Solana token or wallet address" placeholder="Paste a Solana address" autocomplete="off" spellcheck="false">
+  <button>Check</button>
+</form>
+<div id="out" aria-live="polite"></div>
+<small>Estimates, not financial advice. Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a>. <a href="https://gidiup.vercel.app" target="_blank" rel="noreferrer">Open Gidiup</a></small>
+<script type="module" src="popup.js"></script>
+</html>

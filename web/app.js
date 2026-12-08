@@ -1,6 +1,8 @@
 // Gidiup front end. All API text goes in with textContent, never innerHTML.
 import { drawMap } from './viz.js';
 import { setWallet } from './chat.js';
+import { jupiterQuote, quoteText } from './quote.js';
+import { shareCard } from './share.js';
 const $ = id => document.getElementById(id);
 const addr = $('addr'), go = $('go'), statusEl = $('status'), out = $('out');
 
@@ -60,7 +62,9 @@ function goHome() {
 }
 $('home').addEventListener('click', goHome);
 
+let shown = null;
 function render(d) {
+  shown = [usd(d.paperUsd), usd(d.cashOutUsd)];
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
   const n = ngn(d.cashOutUsd, d.ngnPerUsd);
@@ -189,6 +193,9 @@ async function run() {
 }
 
 go.addEventListener('click', run);
+$('share').addEventListener('click', () => { if (shown) shareCard(...shown).catch(() => setStatus('We could not make the picture.', true)); });
+// For a first visit: a public wallet, so nobody needs an address of their own to try it.
+$('sample').addEventListener('click', () => { addr.value = 'AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5'; if ($('walletRow').hidden) swapBar(); run(); });
 addr.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 
 // Token details: safety facts and what a bag of a given size would sell for.
@@ -210,7 +217,7 @@ globalThis.document.addEventListener?.('click', e => {
 });
 globalThis.document.addEventListener?.('keydown', e => { if (e.key === 'Escape') closeDetail(); });
 
-async function showToken(box, address, amount, extra) {
+async function showToken(box, address, amount, extra, estimate) {
   box.hidden = false;
   layout();
   put(box, el('p', 'why', 'Checking this token…'));
@@ -228,14 +235,23 @@ async function showToken(box, address, amount, extra) {
     else if (d.exit) line = 'A ' + usd(d.amount) + ' bag would sell for about ' + usd(d.exit.proceeds) + ' at today\'s pool size (estimate).';
     const warns = d.facts.filter(f => f.warn).length;
     const head = el('div', 'head');
-    head.append(title, el('span', 'badge ' + (warns > 1 ? 'Risky' : warns ? 'Check' : 'Fine'), warns ? warns + (warns > 1 ? ' warnings' : ' warning') : 'No warnings found'));
+    head.append(title, el('span', 'badge ' + (warns > 1 ? 'Risky' : warns ? 'Check' : 'Fine'), warns ? warns + (warns > 1 ? ' warnings' : ' warning') : 'No token warnings'));
     put(box, head, el('p', 'amt', extra || line), tiles(d.pools), ul, el('p', 'why', 'Data by CoinGecko API. A check, not a promise that a token is safe.'));
     box.classList.remove('rise'); void box.offsetWidth; box.classList.add('rise');
+    if (d.verified) liveQuote(box, address, d.amount, estimate ?? d.exit?.proceeds ?? 0);
   } catch { put(box, el('p', 'err', 'No connection. Check your network and try again.')); }
+}
+// A second opinion from Jupiter: what the market would pay for the same bag right now.
+async function liveQuote(box, address, amount, estimate) {
+  const line = el('p', 'why jup', 'Asking Jupiter for a live quote…');
+  box.querySelector?.('.amt')?.after(line);
+  const paid = await jupiterQuote(fetch, address, amount);
+  if (paid === null) line.remove();
+  else line.textContent = quoteText(paid, estimate, usd);
 }
 function pick(h) {
   const line = h.counted ? 'Paper ' + usd(h.valueUsd) + ', cash about ' + usd(h.proceedsUsd) + '.' : 'Paper ' + usd(h.valueUsd) + ', not counted.';
-  showToken($('detail'), h.address, Math.round(h.valueUsd), line);
+  showToken($('detail'), h.address, Math.round(h.valueUsd), line, h.counted ? h.proceedsUsd : 0);
 }
 // The tiny up and down button swaps the search bar between wallet and token.
 function swapBar() {

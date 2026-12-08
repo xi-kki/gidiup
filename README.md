@@ -15,7 +15,7 @@ One public sample wallet (checked 8 Dec 2026) shows **about $27M on paper**. You
 ## Try it in 30 seconds
 
 1. Open https://gidiup.vercel.app
-2. Paste `AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5` (a public sample wallet) and press **Check my wallet**.
+2. Press **Try a sample wallet** (a public wallet, `AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5`).
 3. Open **Exit map** and tap a token.
 4. Tap the knight, then **Try selling it**, and drag the slider.
 
@@ -30,6 +30,9 @@ Numbers move with the market, so yours will differ.
 | Where is the money stuck? | The exit map: the green part of each circle is what you could sell |
 | What if I sell some? | The exit slider: screen value, cash you would get and the gap |
 | Should I look closer before buying? | A token report: freeze and mint power, holder spread, pool age, buys against sells |
+| Would the market agree? | A live Jupiter sell quote on the token card, with a warning when it is much lower than our estimate |
+| Can I check without leaving a page? | A browser extension: highlight an address, right click, read the answer |
+| Can I show this to a friend? | **Share my result** makes a picture with the two numbers and no wallet address |
 | What does this mean? | A chat that answers in plain words and turns down buy, sell or hold questions |
 | Did anything change? | A note on your next visit if cash out moved 10% or more, or a token got riskier |
 
@@ -39,7 +42,18 @@ Numbers move with the market, so yours will differ.
 
 ![Token report card: warnings, pool age and 24 hour buys against sells](docs/token-check.png)
 
-The chat uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. Your question and token list are sent to Groq. The Phantom shortcut only reads your public address.
+The chat uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. Your question and token list are sent to Groq. The Phantom shortcut only reads your public address. The Jupiter quote is asked from your browser and sends the token address and the amount, never your wallet.
+
+## Browser extension
+
+It is not in the Chrome Web Store. To try it:
+
+1. Download or clone this repo.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Press **Load unpacked** and pick the `extension` folder.
+4. Highlight a Solana token or wallet address on any page, right click and choose **Check with Gidiup**.
+
+It asks the live Gidiup API, holds no key and reads only the text you highlight.
 
 ## How the estimate works
 
@@ -81,7 +95,7 @@ CoinGecko is the main source. The server calls these endpoints:
 | `/onchain/networks/solana/tokens/{address}/pools` | pool age and 24 hour buys and sells |
 | `/simple/price?ids=tether&vs_currencies=ngn` | turns the cash-out figure into Naira |
 
-Without this data there is no estimate and no verdict.
+If CoinGecko is unavailable, the backup above keeps the wallet check running, with different and less complete numbers. The token report has no backup.
 
 ## How Solana is used
 
@@ -115,13 +129,15 @@ Needs Node 20 or newer. No install step, no dependencies.
 ```
 git clone https://github.com/xi-kki/gidiup.git
 cd gidiup
-npm test                         # 67 tests, no network
-set COINGECKO_API_KEY=your-key   # optional, the fallback works without it
+npm test                         # 74 tests, no network
+set COINGECKO_API_KEY=your-key   # add it to match the live numbers
 set GROQ_API_KEY=your-key        # optional, only the chat needs it
 npm run dev                      # http://127.0.0.1:5173
 ```
 
 On macOS or Linux use `export` instead of `set`.
+
+**Judges:** without a CoinGecko key the wallet check uses the backup sources, so the sample wallet shows a lower cash number than the live site, and the token report is off. Add a key, or use the live site.
 
 `web/` is a static site plus three serverless functions (`web/api/check.mjs`, `web/api/token.mjs` and `web/api/chat.mjs`). To deploy on Vercel, publish the `web` folder and set `COINGECKO_API_KEY` as an environment variable, plus `GROQ_API_KEY` for the chat. Never commit a key.
 
@@ -138,6 +154,9 @@ web/app.js            page logic, including the since-last-check alerts
 web/api/chat.mjs      question in, short plain answer out
 web/chat.js           the chat window and the exit slider
 web/hero.js           the glass
+web/quote.js          the Jupiter quote
+web/share.js          the picture to share
+extension/            the browser extension
 core/                 tests
 ```
 

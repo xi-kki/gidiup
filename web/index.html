@@ -315,6 +315,7 @@
   .logo:hover .row2,.logo:focus .row2{animation:rise .4s 1.6s ease-out both}
   @keyframes shrink{from{width:100%}to{width:43%}}
   @media(prefers-reduced-motion:reduce){.peek{transition:none}.logo .shrink i,.logo .row2{animation:none !important}}
+  #sample{margin:.6rem auto 0;display:block} #share{margin:0 0 .6rem;align-self:flex-start} body.has-result #sample{display:none}
 </style>
 </head>
 <body>
@@ -358,6 +359,7 @@
       <button id="checkToken" type="button">Check token</button>
       <div class="swaps"><button class="swap" type="button" aria-label="Switch to checking a wallet" title="Switch to checking a wallet"><svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l6-6 6 6"/></svg></button><button class="swap" type="button" aria-label="Switch to checking a wallet" title="Switch to checking a wallet"><svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2l6 6 6-6"/></svg></button></div>
     </div>
+    <button id="sample" type="button" class="ghost">Try a sample wallet</button>
     <button id="phantom" type="button" class="ghost" hidden>Use my Phantom wallet</button>
     <div id="status" role="status" aria-live="polite"></div>
     <div id="buyOut" class="panel" aria-live="polite" hidden></div>
@@ -379,6 +381,7 @@
         <div class="track" aria-hidden="true"><i id="meltFill"></i></div>
         <p id="meltText"></p>
       </div>
+      <button id="share" type="button" class="ghost">Share my result</button>
       <div id="excluded" class="note" hidden></div>
       <p class="hint" id="source"></p>
     </div>
