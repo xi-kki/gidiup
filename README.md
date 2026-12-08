@@ -129,7 +129,7 @@ Needs Node 20 or newer. No install step, no dependencies.
 ```
 git clone https://github.com/xi-kki/gidiup.git
 cd gidiup
-npm test                         # 77 tests, no network
+npm test                         # 78 tests, no network
 set COINGECKO_API_KEY=your-key   # add it to match the live numbers
 set GROQ_API_KEY=your-key        # optional, only the chat needs it
 npm run dev                      # http://127.0.0.1:5173

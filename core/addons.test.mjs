@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jupiterQuote, quoteText, marketCheck, marketText, USDC } from '../web/quote.js';
 import { cardLines } from '../web/share.js';
+import { walletFacts } from '../web/api/chat.mjs';
 import { findAddress, check } from '../extension/lib.js';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
@@ -84,4 +85,12 @@ test('the market line says which way the live quotes point', () => {
   assert.match(marketText({ total: 50, count: 5 }, 100, money), /nearer \$50.*lower number/);
   assert.match(marketText({ total: 150, count: 5 }, 100, money), /higher.*\$150.*lower number/);
   assert.match(marketText({ total: 98, count: 1 }, 100, money), /1 biggest token agrees.*\$98/);
+});
+
+test('the reason for a low cash out is worked out in code, not guessed by the model', () => {
+  const small = walletFacts({ paperUsd: 27_400_000, cashOutUsd: 11_800_000, excludedUsd: 124 }).mainReason;
+  assert.match(small, /selling this much at once would push prices down/i);
+  assert.doesNotMatch(small, /most of the money/i);
+  assert.match(walletFacts({ paperUsd: 1000, cashOutUsd: 100, excludedUsd: 800 }).mainReason, /most of the money.*\$0.*\$800/i);
+  assert.match(walletFacts({ paperUsd: 1000, cashOutUsd: 990, excludedUsd: 0 }).mainReason, /close to the paper value/i);
 });
