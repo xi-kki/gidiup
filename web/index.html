@@ -270,7 +270,8 @@
   #pane-map:not([hidden]){display:flex;flex-direction:column}
   #map{flex:1;min-height:9rem}
   #map svg{width:100%;height:100%;display:block}
-  #detail{flex:0 1 auto;max-height:55%;overflow-y:auto}
+  #pane-map{position:relative}
+  #detail{position:absolute;left:0;right:0;bottom:0;margin:0;max-height:75%;overflow-y:auto;overscroll-behavior:contain;z-index:2;box-shadow:0 -.8rem 2rem rgba(0,0,0,.55)}
   #pane-list ul{padding-bottom:.5rem}
   @media(max-width:40rem){.pane{padding-bottom:.5rem}.pane .card{padding:.7rem .9rem}.pane .melt p{font-size:1.05rem}}
 
@@ -284,6 +285,12 @@
     .pane .note{font-size:.9rem;padding:.6rem .75rem}
     footer{font-size:.78rem;flex-wrap:nowrap;white-space:nowrap;gap:.6rem}
   }
+  .panel .shut{float:right;position:sticky;top:0;width:36px;min-height:36px;padding:0;margin:-.4rem -.4rem 0 .4rem;background:var(--card);color:var(--mute)}
+  .home{display:none;margin-left:auto;width:48px;padding:0;place-items:center;background:transparent;color:var(--accent)}
+  body.has-result .home{display:grid}
+  main{transition:filter .45s ease,opacity .45s ease}
+  main.leaving{filter:blur(14px);opacity:0}
+  @media(prefers-reduced-motion:reduce){main{transition:none}}
   dialog#how{width:min(34rem,calc(100vw - 2rem));max-height:min(40rem,calc(100dvh - 3rem));padding:0 1.2rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--mute);overflow-y:auto;overscroll-behavior:contain}
   dialog#how::backdrop{background:rgba(6,16,11,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
   #how header{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;margin:0;padding:.8rem 0 .4rem}
@@ -291,11 +298,14 @@
   #how header button{width:40px;min-height:40px;padding:0;background:transparent;color:var(--mute)}
   #how summary{color:var(--text)}
   #how .like{border-left:3px solid var(--accent);padding-left:.75rem;color:var(--text)}
+  #how ol{margin:0 0 1rem;padding-left:1.25rem}
+  #how ol li{margin:.4rem 0}
+  #how ol li::marker{color:var(--accent);font-weight:800}
 </style>
 </head>
 <body>
 <main>
-  <header><div class="logo"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span></div></header>
+  <header><div class="logo"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span></div><button id="home" class="home" type="button" aria-label="Back to the home page" title="Home"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></header>
 
   <svg class="wires" viewBox="0 0 1432 704" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path d="M0 262H124Q140 262 140 278V428Q140 444 156 444H296"/>
@@ -378,6 +388,15 @@
 
 <dialog id="how" aria-labelledby="howTitle">
   <header><h2 id="howTitle">How it works</h2><button id="howClose" type="button" aria-label="Close">&#10005;</button></header>
+      <details class="sec" name="how" open>
+        <summary>New to this? Start here</summary>
+        <ol>
+          <li>Copy your wallet address and paste it in the box.</li>
+          <li>Press Check my wallet.</li>
+          <li>Compare the two numbers: what the screen says and what you could really get.</li>
+        </ol>
+        <p class="like">Like checking your bank balance. You only look, and nothing leaves your account.</p>
+      </details>
       <details class="sec" name="how">
         <summary>Know what your wallet is really worth</summary>
         <p>See the money you could walk away with, not just the big number.</p>

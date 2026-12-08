@@ -38,6 +38,28 @@ $('howOpen').addEventListener('click', () => $('how').showModal());
 $('howClose').addEventListener('click', () => $('how').close());
 $('how').addEventListener('click', e => { if (e.target === $('how')) $('how').close(); });
 
+// Home arrow: the result blurs away and the first screen comes back clean.
+function goHome() {
+  const page = globalThis.document.querySelector('main');
+  const reset = () => {
+    hasWallet = false;
+    addr.value = $('mint').value = '';
+    $('buyOut').hidden = true;
+    $('tokenRow').hidden = true;
+    $('walletRow').hidden = false;
+    closeDetail();
+    setStatus('', false);
+    setWallet(null);
+    layout();
+    globalThis.dispatchEvent?.(new Event('resize')); // the magnifying glass measures its box again
+    page.classList.remove('leaving');
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reset();
+  page.classList.add('leaving');
+  setTimeout(reset, 450);
+}
+$('home').addEventListener('click', goHome);
+
 function render(d) {
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
@@ -170,28 +192,46 @@ go.addEventListener('click', run);
 addr.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 
 // Token details: safety facts and what a bag of a given size would sell for.
+// A tapped token on the map opens a card. Close it with the cross, Escape or a tap anywhere else.
+const closeDetail = () => { $('detail').hidden = true; };
+function put(box, ...kids) {
+  if (box === $('detail')) {
+    const x = el('button', 'shut', '✕');
+    x.type = 'button';
+    x.setAttribute?.('aria-label', 'Close and go back to the map');
+    x.addEventListener('click', closeDetail);
+    kids.unshift(x);
+  }
+  box.replaceChildren(...kids);
+}
+globalThis.document.addEventListener?.('click', e => {
+  // isConnected: the clicked thing may already have been swapped out of the card.
+  if (e.target.isConnected && !e.target.closest('.bubble, #detail, #chat, #chatOpen')) closeDetail();
+});
+globalThis.document.addEventListener?.('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
 async function showToken(box, address, amount, extra) {
   box.hidden = false;
   layout();
-  box.replaceChildren(el('p', 'why', 'Checking this token…'));
+  put(box, el('p', 'why', 'Checking this token…'));
   try {
     const r = await fetch('/api/token?address=' + encodeURIComponent(address) + '&amount=' + encodeURIComponent(amount));
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { box.replaceChildren(el('p', 'err', d.error || 'Something went wrong. Try again.')); return; }
+    if (!r.ok) { put(box, el('p', 'err', d.error || 'Something went wrong. Try again.')); return; }
     const title = el('p', 'sym');
     if (d.image) { const img = el('img'); img.src = d.image; img.alt = ''; img.width = img.height = 32; title.append(img); }
     title.append(d.symbol + ' ' + d.name);
     const ul = el('ul');
-    for (const f of d.facts) ul.append(el('li', f.warn ? 'warn' : '', (f.warn ? '! ' : '') + f.text));
+    for (const f of d.facts) ul.append(el('li', f.warn ? 'warn' : '', f.text));
     let line = 'We found no pool, so we cannot say what you could sell it for.';
     if (!d.verified) line = 'We cannot verify this token, so we would count a bag of it as $0.';
     else if (d.exit) line = 'A ' + usd(d.amount) + ' bag would sell for about ' + usd(d.exit.proceeds) + ' at today\'s pool size (estimate).';
     const warns = d.facts.filter(f => f.warn).length;
     const head = el('div', 'head');
     head.append(title, el('span', 'badge ' + (warns > 1 ? 'Risky' : warns ? 'Check' : 'Fine'), warns ? warns + (warns > 1 ? ' warnings' : ' warning') : 'No warnings found'));
-    box.replaceChildren(head, el('p', 'amt', extra || line), tiles(d.pools), ul, el('p', 'why', 'Data by CoinGecko API. A check, not a promise that a token is safe.'));
+    put(box, head, el('p', 'amt', extra || line), tiles(d.pools), ul, el('p', 'why', 'Data by CoinGecko API. A check, not a promise that a token is safe.'));
     box.classList.remove('rise'); void box.offsetWidth; box.classList.add('rise');
-  } catch { box.replaceChildren(el('p', 'err', 'No connection. Check your network and try again.')); }
+  } catch { put(box, el('p', 'err', 'No connection. Check your network and try again.')); }
 }
 function pick(h) {
   const line = h.counted ? 'Paper ' + usd(h.valueUsd) + ', cash about ' + usd(h.proceedsUsd) + '.' : 'Paper ' + usd(h.valueUsd) + ', not counted.';
