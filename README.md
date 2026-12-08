@@ -50,7 +50,9 @@ proceeds = (P/2) x S / (P/2 + S)
 price drop = S / (P/2 + S)
 ```
 
-`P` is the pool's value in USD and `S` is the value of your holding. It is a constant-product estimate, so real trades differ.
+`P` is the pool's value in USD and `S` is the value of your holding. It is a constant-product estimate for selling everything at once on Solana, so real trades differ. Splitting a sale or using an exchange could get more.
+
+Spot check, 8 Dec 2026: for 9 tokens in the sample wallet ($17.9M on screen), Gidiup estimated $7.5M and Jupiter sell quotes added up to $6.8M. Single tokens differed a lot in both directions.
 
 Labels are ours, not CoinGecko's: **Fine** under a 2% drop, **Check** from 2% to 10% (or a 30% move in 24h), **Risky** over 10%.
 
@@ -111,11 +113,15 @@ Found a problem? Please open an issue without any private details.
 Needs Node 20 or newer. No install step, no dependencies.
 
 ```
+git clone https://github.com/xi-kki/gidiup.git
+cd gidiup
 npm test                         # 67 tests, no network
 set COINGECKO_API_KEY=your-key   # optional, the fallback works without it
 set GROQ_API_KEY=your-key        # optional, only the chat needs it
 npm run dev                      # http://127.0.0.1:5173
 ```
+
+On macOS or Linux use `export` instead of `set`.
 
 `web/` is a static site plus three serverless functions (`web/api/check.mjs`, `web/api/token.mjs` and `web/api/chat.mjs`). To deploy on Vercel, publish the `web` folder and set `COINGECKO_API_KEY` as an environment variable, plus `GROQ_API_KEY` for the chat. Never commit a key.
 
@@ -137,7 +143,7 @@ core/                 tests
 
 ## Built for
 
-The CoinGecko x Superteam **Long Tail** hackathon, December 2026.
+The CoinGecko x Superteam **Long Tail** hackathon, December 2026. Built during the hackathon (first commit 7 December 2026).
 
 ## Licence
 

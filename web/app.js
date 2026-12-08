@@ -64,7 +64,7 @@ function render(d) {
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
   const n = ngn(d.cashOutUsd, d.ngnPerUsd);
-  $('cashNote').textContent = (n ? n + ' · ' : '') + 'Estimate, from pool size';
+  $('cashNote').textContent = (n ? n + ' · ' : '') + 'Estimate, if sold all at once on Solana';
 
   melt(d.paperUsd, d.cashOutUsd);
   const ex = $('excluded');
