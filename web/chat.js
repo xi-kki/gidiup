@@ -143,7 +143,6 @@ function act(action) {
   box.classList.toggle('max', view === 'max');
   $('shade').hidden = !showing;
   $('chatOpen').hidden = view === 'max';
-  $('chatOpen').querySelector('.dot').textContent = view === 'min' ? 'Back' : 'Ask';
   $('chatOpen').setAttribute('aria-expanded', String(showing));
   const label = (id, text, title) => { $(id).setAttribute('aria-label', text); $(id).title = title; };
   label('chatMax', view === 'max' ? 'Make the chat smaller' : 'Fill the screen', view === 'max' ? 'Restore' : 'Maximise');
