@@ -174,6 +174,38 @@
   .chat input{flex:1;min-width:0}
   .chat .why{padding:0 .8rem .6rem;margin:0;font-size:.75rem}
   footer{padding-bottom:4.5rem}
+  /* Exit slider cards inside the chat. */
+  .toks{display:flex;flex-direction:column;gap:.5rem}
+  .tok{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.7rem .75rem;flex:none}
+  .tokhead{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
+  .tokhead img{border-radius:50%}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin:.5rem 0 .3rem}
+  .nums span{display:block;color:var(--mute);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}
+  .nums b{font-size:1.05rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .curve{display:block;width:100%;height:6.5rem;color:var(--accent)}
+  .curve path,.curve line{vector-effect:non-scaling-stroke}
+  .curve .gap{fill:var(--risky);opacity:.22}
+  .curve .cash{fill:var(--accent);opacity:.2}
+  .curve .real{fill:none;stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 4px var(--accent))}
+  .curve .paper{fill:none;stroke:var(--unk);stroke-width:1.5;stroke-dasharray:4 4}
+  .curve .mark{stroke:var(--text);stroke-width:1.5}
+  .chat input.slide{width:100%;min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent)}
+  .toknote{color:var(--mute);font-size:.72rem;margin:0}
+  .chat{width:min(25rem,calc(100vw - 2rem));max-height:min(38rem,calc(100dvh - 7rem));height:100%}
+
+  /* Headline face. */
+  .intro h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(2.4rem,11.5vw,6.8rem);letter-spacing:-.02em;word-spacing:0}
+  .intro h1 .hot{font-style:italic}
+  /* Token check folds away behind a glowing arrow. */
+  .peek{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin:0 auto;padding:.4rem 1rem;min-height:0;background:transparent;color:var(--mute);font-size:.85rem}
+  .peek i{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;border:1px solid var(--accent);color:var(--accent);animation:glow 2s ease-in-out infinite}
+  .peek svg{transition:transform .3s}
+  .peek[aria-expanded="true"] svg{transform:rotate(180deg)}
+  @keyframes glow{0%,100%{box-shadow:0 0 .3rem rgba(198,242,106,.25)}50%{box-shadow:0 0 1.4rem rgba(198,242,106,.75)}}
+  #buyBody{margin-top:.9rem}
+  #buyBody[hidden]{display:none}
+  .buy{margin-top:2rem}
+  @media(prefers-reduced-motion:reduce){.peek i{animation:none;box-shadow:0 0 .8rem rgba(198,242,106,.5)}.peek svg{transition:none}}
 </style>
 </head>
 <body>
@@ -193,14 +225,13 @@
 
   <div class="intro">
     <h1><span class="line"><span class="w dim">Paper</span> <span class="w dim">is</span></span> <span class="line"><span class="w hot">not cash.</span></span></h1>
-    <p class="sub"><span>Paste a Solana wallet.</span> <span>See what you could really sell it for.</span></p>
+    <p class="sub">Read only. We never ask you to sign anything.</p>
 
     <div class="row">
       <label class="sr" for="addr">Solana wallet address</label>
       <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="go" spellcheck="false" placeholder="Paste a Solana wallet address" maxlength="60">
       <button id="go" type="button">Check my wallet</button>
     </div>
-    <p class="hint">Read-only. We never ask you to sign anything.</p>
     <button id="phantom" type="button" class="ghost" hidden>Use my Phantom wallet</button>
     <div id="status" role="status" aria-live="polite"></div>
   </div>
@@ -232,11 +263,15 @@
       <div class="under" aria-hidden="true"><div class="cash-num"><span class="tag">cash-out estimate</span><b>$2.3M</b></div></div>
       <div class="lens" id="lens" aria-hidden="true"></div>
     </div>
-    <p class="proof">Move the glass. Sample wallet, 2 Dec 2026: $188M on paper, about $2.3M cash-out. $185M is one unverified token, counted as $0.</p>
+    <p class="proof">Move the glass. Sample wallet, 2 Dec 2026.</p>
   </section>
 
-  <section class="buy" aria-labelledby="buyTitle">
-    <h2 id="buyTitle">Thinking of buying? Check the way out first.</h2>
+  <section class="buy" aria-label="Check a token before you buy">
+    <button id="peek" class="peek" type="button" aria-expanded="false" aria-controls="buyBody">
+      <i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i>
+      Check a token
+    </button>
+    <div id="buyBody" hidden>
     <div class="row">
       <label class="sr" for="mint">Token address</label>
       <input id="mint" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a token address" maxlength="60">
@@ -245,6 +280,7 @@
       <button id="checkToken" type="button">Check token</button>
     </div>
     <div id="buyOut" class="panel" aria-live="polite" hidden></div>
+    </div>
   </section>
 
   <footer>

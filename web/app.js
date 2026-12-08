@@ -174,6 +174,12 @@ function pick(h) {
   const line = h.counted ? 'Paper ' + usd(h.valueUsd) + ', cash about ' + usd(h.proceedsUsd) + '.' : 'Paper ' + usd(h.valueUsd) + ', not counted.';
   showToken($('detail'), h.address, Math.round(h.valueUsd), line);
 }
+$('peek').addEventListener('click', () => {
+  const open = $('buyBody').hidden;
+  $('buyBody').hidden = !open;
+  $('peek').setAttribute('aria-expanded', String(open));
+  if (open) { $('mint').focus({ preventScroll: true }); $('buyBody').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
 $('checkToken').addEventListener('click', () => {
   const m = $('mint').value.trim();
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) { $('buyOut').hidden = false; $('buyOut').replaceChildren(el('p', 'err', 'That does not look like a token address.')); return; }

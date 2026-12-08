@@ -56,4 +56,4 @@
 })();
 
 // Fonts are added after load so a slow font server never leaves the page blank.
-document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&family=JetBrains+Mono:wght@400;500&display=swap' }));
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;800&family=JetBrains+Mono:wght@400;500&display=swap' }));

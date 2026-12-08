@@ -25,7 +25,7 @@ One public sample wallet (checked 2 Dec 2026) shows **$188M on paper**. You coul
 - **Why it is risky.** Can someone freeze it? Can more be created? Do 10 wallets hold most of it?
 - **Check before you buy.** Paste a token and an amount. See what that bag would sell for.
 - **A report card for each token.** Warnings at a glance: who can freeze or print it, who holds it, how old its pools are, and buys against sells in the last 24 hours. A pool under 14 days old, or sells over 1.5 times buys (20 trades or more), counts as a warning. Those cutoffs are ours.
-- **Ask your wallet.** A chat button answers questions about the result in plain words. It uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. It turns down buy, sell or hold questions. Your question and token list are sent to Groq.
+- **Ask your wallet.** A chat button answers questions about the result in plain words. It uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. It turns down buy, sell or hold questions. **Try selling it** opens an exit slider: drag how much you sell and see the screen number, the cash you would get and the gap, worked out in your browser from the same pool estimate. Your question and token list are sent to Groq.
 - **Phantom shortcut.** If Phantom is installed, one tap fills in your address. Nothing is signed.
 - **A glass you can move.** Drag it over the sample number to see paper turn into cash.
 - **Read-only.** Nothing to sign, ever. Connecting Phantom is optional.
