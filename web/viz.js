@@ -3,8 +3,12 @@ export function pack(values, width) {
   const max = Math.max(...values, 1);
   const big = width * 0.2, small = Math.max(18, width * 0.045);
   const nodes = [];
-  values.forEach((v, i) => {
-    const r = small + (big - small) * Math.pow(Math.max(v, 0) / max, 0.25);
+  const radii = values.map(v => small + (big - small) * Math.pow(Math.max(v, 0) / max, 0.25));
+  // Many similar tokens would not fit side by side, so shrink them all until the map stays wide.
+  const area = radii.reduce((t, r) => t + Math.PI * r * r, 0);
+  const fit = Math.min(1, Math.sqrt((width * width * 0.28) / area));
+  radii.forEach((full, i) => {
+    const r = full * fit;
     // Walk out along a spiral until the bubble touches nothing.
     for (let step = 0; ; step++) {
       const a = step * 0.35, d = step * 0.6;

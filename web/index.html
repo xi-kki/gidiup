@@ -309,11 +309,11 @@
   .peek .row1,.peek .row2{display:flex;justify-content:space-between;margin:0 0 .3rem}
   .peek .row1 b{color:var(--text)}.peek .row2 b{color:var(--accent)}
   .peek .shrink{height:.6rem;margin:0 0 .4rem;background:var(--line);border-radius:99px;overflow:hidden}
-  .peek .shrink i{display:block;height:100%;width:4%;background:var(--accent);border-radius:99px}
+  .peek .shrink i{display:block;height:100%;width:43%;background:var(--accent);border-radius:99px}
   .peek small{color:var(--mute)}
   .logo:hover .shrink i,.logo:focus .shrink i{animation:shrink 1.4s .35s cubic-bezier(.6,0,.2,1) both}
   .logo:hover .row2,.logo:focus .row2{animation:rise .4s 1.6s ease-out both}
-  @keyframes shrink{from{width:100%}to{width:4%}}
+  @keyframes shrink{from{width:100%}to{width:43%}}
   @media(prefers-reduced-motion:reduce){.peek{transition:none}.logo .shrink i,.logo .row2{animation:none !important}}
 </style>
 </head>
@@ -322,9 +322,9 @@
   <header><div class="logo" tabindex="0" aria-describedby="peek"><img src="/logo.png" alt="" width="32" height="32"><span>Gidi<b>up</b></span>
     <div class="peek" id="peek" role="tooltip">
       <p>Your wallet shows a big number. Can you really get it?</p>
-      <p class="row1"><span>Screen says</span><b>$188M</b></p>
+      <p class="row1"><span>Screen says</span><b>$27M</b></p>
       <div class="shrink" aria-hidden="true"><i></i></div>
-      <p class="row2"><span>You could get</span><b>$2.2M</b></p>
+      <p class="row2"><span>You could get</span><b>$12M</b></p>
       <p>Paste your address and see yours.</p>
       <small>Sample wallet, estimate</small>
     </div></div><button id="home" class="home" type="button" aria-label="Back to the home page" title="Home"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></header>
@@ -396,8 +396,8 @@
 
   <section class="stage" id="stage" aria-label="Sample result">
     <div class="field" id="field">
-      <div class="paper-num"><span class="tag">/ Sample, on paper /</span><b>$188M</b></div>
-      <div class="under" aria-hidden="true"><div class="cash-num"><span class="tag">cash-out estimate</span><b>$2.3M</b></div></div>
+      <div class="paper-num"><span class="tag">/ Sample, on paper /</span><b>$27M</b></div>
+      <div class="under" aria-hidden="true"><div class="cash-num"><span class="tag">cash-out estimate</span><b>$12M</b></div></div>
       <div class="lens" id="lens" aria-hidden="true"></div>
     </div>
   </section>

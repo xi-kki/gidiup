@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createChatHandler, walletFacts } from '../web/api/chat.mjs';
 
 const res = () => ({ status(c) { this.code = c; return this; }, setHeader() {}, json(b) { this.body = b; return this; } });
-const post = body => ({ method: 'POST', body, headers: {} });
+const post = body => ({ method: 'POST', body, headers: { 'content-type': 'application/json' } });
 const reply = text => async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: text } }] }) });
 
 test('only known wallet fields reach the model, and they are cut to size', () => {

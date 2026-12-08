@@ -1,40 +1,45 @@
 # Gidiup
 
-**Paper is not cash.**
+**Paper is not cash.** See what your Solana wallet could really sell for.
 
-Paste a Solana wallet. See what you could really sell it for.
+**Try it:** https://gidiup.vercel.app · Data by [CoinGecko API](https://www.coingecko.com/en/api) · No sign in, nothing to sign
 
-**Live:** https://gidiup.vercel.app
-
-![Gidiup on a phone: paper value next to cash-out value](docs/phone-result.jpg)
+![The exit slider: screen value, cash you would get and the gap](docs/exit-slider.png)
 
 ## The problem
 
-A wallet screen shows one big number. But selling moves the price, and some tokens are copies that nobody will buy.
+A wallet screen shows one big number. But selling moves the price, and some tokens have nobody to buy them. People plan with money that is not there.
 
-One public sample wallet (checked 2 Dec 2026) shows **$188M on paper**. You could sell about **$2.3M**. $185M of it sits in one token that CoinGecko has no ID for, and the holding is bigger than that token's whole pool. Gidiup counts it as $0.
+One public sample wallet (checked 8 Dec 2026) shows **about $27M on paper**. You could sell about **$12M**. Every counted token has a price and a pool. The gap is what selling that much would do to the price (estimate).
 
-## What it does
+## Try it in 30 seconds
 
-- **Paper next to cash.** The number your screen shows, and an estimate of what you could actually get.
-- **A verdict for each token.** Fine, Check or Risky, with the reason in one plain sentence.
-- **Honest about what it cannot verify.** No price, no pool or no ID means $0, and we say so. That does not prove a token is fake.
-- **Naira view.** The cash-out figure also shows in Nigerian Naira.
-- **Alerts when you come back.** Check the same wallet later and the page tells you if cash-out moved 10% or more, or if a token got riskier. It remembers in your browser only. No account.
-- **Exit map.** Every big holding is a circle with its logo. The green part is what you could sell. Tap one to see why.
-- **Why it is risky.** Can someone freeze it? Can more be created? Do 10 wallets hold most of it?
-- **Check before you buy.** Paste a token and an amount. See what that bag would sell for.
-- **A report card for each token.** Warnings at a glance: who can freeze or print it, who holds it, how old its pools are, and buys against sells in the last 24 hours. A pool under 14 days old, or sells over 1.5 times buys (20 trades or more), counts as a warning. Those cutoffs are ours.
-- **Ask your wallet.** A chat button answers questions about the result in plain words. It uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. It turns down buy, sell or hold questions. **Try selling it** opens an exit slider: drag how much you sell and see the screen number, the cash you would get and the gap, worked out in your browser from the same pool estimate. Your question and token list are sent to Groq.
-- **Phantom shortcut.** If Phantom is installed, one tap fills in your address. Nothing is signed.
-- **A glass you can move.** Drag it over the sample number to see paper turn into cash.
-- **Read-only.** Nothing to sign, ever. Connecting Phantom is optional.
+1. Open https://gidiup.vercel.app
+2. Paste `AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5` (a public sample wallet) and press **Check my wallet**.
+3. Open **Exit map** and tap a token.
+4. Tap the knight, then **Try selling it**, and drag the slider.
 
-![The exit slider: screen value, cash you would get and the gap](docs/exit-slider.png)
+Numbers move with the market, so yours will differ.
+
+## What you get
+
+| You want to know | Gidiup shows |
+|---|---|
+| What is my wallet really worth? | Paper value next to estimated cash, also in Naira |
+| Which tokens are the problem? | **Fine**, **Check** or **Risky** for each, with the reason in one line |
+| Where is the money stuck? | The exit map: the green part of each circle is what you could sell |
+| What if I sell some? | The exit slider: screen value, cash you would get and the gap |
+| Should I look closer before buying? | A token report: freeze and mint power, holder spread, pool age, buys against sells |
+| What does this mean? | A chat that answers in plain words and turns down buy, sell or hold questions |
+| Did anything change? | A note on your next visit if cash out moved 10% or more, or a token got riskier |
+
+![Gidiup on a phone: paper value next to cash-out value](docs/phone-result.jpg)
 
 ![The exit map with token logos](docs/exit-map.png)
 
 ![Token report card: warnings, pool age and 24 hour buys against sells](docs/token-check.png)
+
+The chat uses an AI model (`openai/gpt-oss-20b` on Groq), which can be wrong. Your question and token list are sent to Groq. The Phantom shortcut only reads your public address.
 
 ## How the estimate works
 
@@ -90,12 +95,23 @@ You paste a Solana wallet address. Gidiup reads that wallet's on-chain holdings 
 - Safety facts and the check before you buy need CoinGecko. They have no fallback.
 - Alerts only appear when you open the page and check again. There is no email or push yet.
 
+## Security
+
+- Read only. Gidiup never asks for a signature, seed phrase or private key.
+- API keys stay in server environment variables.
+- All outside text is written as text, never as HTML, under a strict Content Security Policy.
+- Addresses are checked before they are used in any request.
+- The chat takes JSON only, rebuilds the wallet from known fields and gives the model no tools.
+- Known gap: rate limits live in server memory, so a determined visitor could use up the free API quota.
+
+Found a problem? Please open an issue without any private details.
+
 ## Run it
 
 Needs Node 20 or newer. No install step, no dependencies.
 
 ```
-npm test                         # 45 tests, no network
+npm test                         # 67 tests, no network
 set COINGECKO_API_KEY=your-key   # optional, the fallback works without it
 set GROQ_API_KEY=your-key        # optional, only the chat needs it
 npm run dev                      # http://127.0.0.1:5173
@@ -113,6 +129,8 @@ web/viz.js            the exit map
 web/lib/cashout.mjs   scoring, pure functions
 web/lib/freedata.mjs  free fallback data (RPC and DexScreener)
 web/app.js            page logic, including the since-last-check alerts
+web/api/chat.mjs      question in, short plain answer out
+web/chat.js           the chat window and the exit slider
 web/hero.js           the glass
 core/                 tests
 ```
