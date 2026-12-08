@@ -174,12 +174,16 @@ function pick(h) {
   const line = h.counted ? 'Paper ' + usd(h.valueUsd) + ', cash about ' + usd(h.proceedsUsd) + '.' : 'Paper ' + usd(h.valueUsd) + ', not counted.';
   showToken($('detail'), h.address, Math.round(h.valueUsd), line);
 }
-$('peek').addEventListener('click', () => {
-  const open = $('buyBody').hidden;
-  $('buyBody').hidden = !open;
-  $('peek').setAttribute('aria-expanded', String(open));
-  if (open) { $('mint').focus({ preventScroll: true }); $('buyBody').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-});
+// The tiny up and down button swaps the search bar between wallet and token.
+function swapBar() {
+  const toToken = $('tokenRow').hidden;
+  $('tokenRow').hidden = !toToken;
+  $('walletRow').hidden = toToken;
+  $('buyOut').hidden = true;
+  setStatus('', false);
+  $(toToken ? 'mint' : 'addr').focus({ preventScroll: true });
+}
+for (const b of globalThis.document.querySelectorAll?.('.swap') || []) b.addEventListener('click', swapBar);
 $('checkToken').addEventListener('click', () => {
   const m = $('mint').value.trim();
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) { $('buyOut').hidden = false; $('buyOut').replaceChildren(el('p', 'err', 'That does not look like a token address.')); return; }
@@ -193,7 +197,7 @@ const phantom = window.phantom?.solana;
 if (phantom?.isPhantom) {
   $('phantom').hidden = false;
   $('phantom').addEventListener('click', async () => {
-    try { addr.value = (await phantom.connect()).publicKey.toString(); run(); }
+    try { addr.value = (await phantom.connect()).publicKey.toString(); if ($('walletRow').hidden) swapBar(); run(); }
     catch { setStatus('Phantom did not share an address.', true); }
   });
 }
