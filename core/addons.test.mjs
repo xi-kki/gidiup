@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { jupiterQuote, quoteText, marketCheck, marketText, USDC } from '../web/quote.js';
-import { cardLines } from '../web/share.js';
+import { receiptLines } from '../web/share.js';
 import { walletFacts } from '../web/api/chat.mjs';
 import { findAddress, check } from '../extension/lib.js';
 
@@ -26,10 +26,11 @@ test('no quote gives null, never a made up number', async () => {
   assert.equal(await jupiterQuote(async () => { throw new Error('offline'); }, BONK, 100), null);
 });
 
-test('the share card carries the two numbers and no wallet address', () => {
-  const text = cardLines('$27M', '$12M').join(' ');
-  assert.match(text, /\$27M/);
-  assert.match(text, /\$12M/);
+test('the receipt carries the numbers and the honesty lines, and no wallet address', () => {
+  const r = receiptLines({ paper: '$27M', cash: '$12M', per100: 43, tokens: 104, date: '8 Dec 2026' });
+  const text = Object.values(r).join(' ');
+  assert.match(text, /\$27M.*\$12M/);
+  assert.match(text, /about \$43 is cash/);
   assert.match(text, /estimate/i);
   assert.match(text, /CoinGecko/);
   assert.doesNotMatch(text, /[1-9A-HJ-NP-Za-km-z]{32,44}/);

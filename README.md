@@ -32,7 +32,7 @@ Numbers move with the market, so yours will differ.
 | Should I look closer before buying? | A token report: freeze and mint power, holder spread, pool age, buys against sells |
 | Would the market agree? | A live Jupiter check on your 5 biggest tokens under the total, and a quote on each token card |
 | Can I check without leaving a page? | A browser extension: highlight an address, right click, read the answer |
-| Can I show this to a friend? | **Share my result** makes a picture with the two numbers and no wallet address |
+| Can I show this to a friend? | **See my receipt** shows an exit receipt you can preview, download or share, with no wallet address |
 | What does this mean? | A chat that answers in plain words and turns down buy, sell or hold questions |
 | Did anything change? | A note on your next visit if cash out moved 10% or more, or a token got riskier |
 

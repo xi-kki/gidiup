@@ -2,7 +2,7 @@
 import { drawMap } from './viz.js';
 import { setWallet } from './chat.js';
 import { jupiterQuote, quoteText, marketCheck, marketText } from './quote.js';
-import { shareCard } from './share.js';
+import { makeReceipt } from './share.js';
 const $ = id => document.getElementById(id);
 const addr = $('addr'), go = $('go'), statusEl = $('status'), out = $('out');
 
@@ -74,7 +74,11 @@ async function checkMarket(d) {
   else line.hidden = true;
 }
 function render(d) {
-  shown = [usd(d.paperUsd), usd(d.cashOutUsd)];
+  shown = {
+    paper: usd(d.paperUsd), cash: usd(d.cashOutUsd), tokens: d.totalHoldings,
+    per100: d.paperUsd > 0 ? Math.round((d.cashOutUsd / d.paperUsd) * 100) : 0,
+    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+  };
   checkMarket(d);
   $('paper').textContent = usd(d.paperUsd);
   $('paperNote').textContent = 'What the screen adds up to (' + d.totalHoldings.toLocaleString('en-US') + ' tokens)';
@@ -204,7 +208,35 @@ async function run() {
 }
 
 go.addEventListener('click', run);
-$('share').addEventListener('click', () => { if (shown) shareCard(...shown).catch(() => setStatus('We could not make the picture.', true)); });
+// The receipt is shown first; nothing is saved or sent until a button on it is pressed.
+let receiptFile = null;
+$('share').addEventListener('click', async () => {
+  if (!shown) return;
+  try {
+    receiptFile = new File([await makeReceipt(shown)], 'gidiup-receipt.png', { type: 'image/png' });
+    const picture = $('receiptImg');
+    if (picture.src) URL.revokeObjectURL(picture.src);
+    picture.src = URL.createObjectURL(receiptFile);
+    $('receiptShare').hidden = !navigator.canShare?.({ files: [receiptFile] });
+    $('receipt').showModal();
+  } catch { setStatus('We could not make the receipt.', true); }
+});
+$('receiptSave').addEventListener('click', () => {
+  const link = el('a');
+  link.href = $('receiptImg').src;
+  link.download = 'gidiup-receipt.png';
+  link.click();
+});
+$('receiptShare').addEventListener('click', () => { navigator.share({ files: [receiptFile] }).catch(() => {}); });
+$('receiptClose').addEventListener('click', () => $('receipt').close());
+$('receipt').addEventListener('click', e => { if (e.target === $('receipt')) $('receipt').close(); });
+// The sample link wakes up as the pointer gets close, so people know it is there to press.
+globalThis.document.addEventListener?.('pointermove', e => {
+  const r = $('sample').getBoundingClientRect();
+  if (!r.width) return;
+  const gap = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+  $('sample').style.setProperty('--near', Math.max(0, 1 - gap / 180).toFixed(2));
+});
 // For a first visit: a public wallet, so nobody needs an address of their own to try it.
 $('sample').addEventListener('click', () => { addr.value = 'AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5'; if ($('walletRow').hidden) swapBar(); run(); });
 addr.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
